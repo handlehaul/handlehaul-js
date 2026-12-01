@@ -43,6 +43,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 18
-      - run: node -e "const { HandleHaul, ROUTES } = require('./dist/index.cjs'); if (ROUTES.length !== 54 || !new HandleHaul({ apiKey: 'kd_test_x' }).tiktok) process.exit(1)"
-      - run: node --input-type=module -e "import { HandleHaul } from './dist/index.js'; new HandleHaul({ apiKey: 'kd_test_x' });"
+      - run: |
+          node -e "const { HandleHaul, ROUTES } = require('./dist/index.cjs'); if (ROUTES.length !== 54 || !new HandleHaul({ apiKey: 'kd_test_x' }).tiktok) process.exit(1)"
+      - run: |
+          node --input-type=module -e "import { HandleHaul } from './dist/index.js'; new HandleHaul({ apiKey: 'kd_test_x' });"
       - run: node dist/cli.js --help > /dev/null
