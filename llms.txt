@@ -1,0 +1,33 @@
+# handlehaul (npm)
+
+> Official JavaScript/TypeScript SDK and CLI for the HandleHaul API: public Instagram and TikTok data as JSON. Profiles, newest-first followers and following, posts, reels, stories, comments, likers, hashtags, places, audio, TikTok transcripts and search. All 54 API routes, zero dependencies, Node 18+, Bun, Deno, edge runtimes.
+
+Install: `npm install handlehaul`. Auth: API key in the `HANDLEHAUL_API_KEY` environment variable (server-side only). `kd_test_` keys return sample data and cost nothing.
+
+```ts
+import { HandleHaul } from 'handlehaul';
+const hh = new HandleHaul();
+const { data } = await hh.instagram.following('natgeo'); // data[0] = most recent follow
+const { data: tiktok } = await hh.tiktok.profile('nasa');
+for await (const u of hh.instagram.followers.iterate('natgeo', { limit: 100 })) console.log(u.username);
+```
+
+CLI: `npx handlehaul tiktok profile nasa`, `npx handlehaul tiktok transcript <url>`, `npx handlehaul instagram followers natgeo --pages 3`.
+
+## Docs
+
+- [README](https://github.com/handlehaul/handlehaul-js#readme): install, quickstart, pagination, errors, CLI, all methods
+- [AGENTS.md](https://github.com/handlehaul/handlehaul-js/blob/main/AGENTS.md): rules for coding agents
+- [HandleHaul API docs](https://api.handlehaul.com/docs)
+- [API reference](https://api.handlehaul.com/docs/reference)
+- [OpenAPI 3.1](https://api.handlehaul.com/openapi.json)
+- [All API docs as one file](https://api.handlehaul.com/llms-full.txt)
+- [Pricing](https://api.handlehaul.com/pricing): 1 credit per successful call; failed calls, cache hits and 429s are free
+- [MCP server](https://api.handlehaul.com/docs/mcp)
+
+## Examples
+
+- [Recent follows of an Instagram user](https://github.com/handlehaul/handlehaul-js/blob/main/examples/instagram-recent-follows.ts)
+- [New Instagram followers since the last run](https://github.com/handlehaul/handlehaul-js/blob/main/examples/new-followers-diff.ts)
+- [TikTok transcripts of an account's latest videos](https://github.com/handlehaul/handlehaul-js/blob/main/examples/tiktok-transcripts.ts)
+- [Next.js route handler](https://github.com/handlehaul/handlehaul-js/blob/main/examples/nextjs-route-handler/app/api/recent-follows/%5Busername%5D/route.ts)

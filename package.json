@@ -1,0 +1,87 @@
+{
+  "name": "handlehaul",
+  "version": "0.1.0",
+  "description": "Official JavaScript/TypeScript SDK and CLI for the HandleHaul API: public Instagram and TikTok data as JSON. Profiles, newest-first followers and following, posts, reels, stories, comments, TikTok transcripts and search.",
+  "keywords": [
+    "handlehaul",
+    "instagram",
+    "tiktok",
+    "instagram api",
+    "tiktok api",
+    "instagram followers api",
+    "instagram following api",
+    "tiktok followers",
+    "tiktok transcript",
+    "tiktok scraper",
+    "instagram scraper",
+    "scraper",
+    "social media api",
+    "public data",
+    "newest first",
+    "cli",
+    "mcp",
+    "typescript"
+  ],
+  "homepage": "https://handlehaul.com",
+  "bugs": {
+    "url": "https://github.com/handlehaul/handlehaul-js/issues",
+    "email": "support@handlehaul.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/handlehaul/handlehaul-js.git"
+  },
+  "license": "MIT",
+  "author": "HandleHaul <support@handlehaul.com> (https://handlehaul.com)",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "handlehaul": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "AGENTS.md",
+    "llms.txt"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "generate": "node scripts/generate.mjs",
+    "spec:pull": "node scripts/pull-spec.mjs && node scripts/generate.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org/"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
