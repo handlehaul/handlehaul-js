@@ -1,6 +1,6 @@
 {
   "name": "handlehaul",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official JavaScript/TypeScript SDK and CLI for the HandleHaul API: public Instagram and TikTok data as JSON. Profiles, newest-first followers and following, posts, reels, stories, comments, TikTok transcripts and search.",
   "keywords": [
     "handlehaul",

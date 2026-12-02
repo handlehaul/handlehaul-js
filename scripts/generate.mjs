@@ -291,7 +291,7 @@ export interface RouteDef {
   name: string;
   /** CLI command, e.g. \`account-details\`. */
   command: string;
-  /** Path under /v1, e.g. \`/users/{user}/followers\`. */
+  /** Path under /v1, e.g. \`/instagram/users/{user}/followers\`. */
   path: string;
   summary: string;
   description: string;

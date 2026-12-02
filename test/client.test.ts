@@ -30,7 +30,7 @@ describe('requests', () => {
     const hh = new HandleHaul({ apiKey: 'kd_test_abc', fetch: m.fetch });
     const res = await hh.instagram.following('natgeo', { strictOrder: true, by: 'username' });
 
-    expect(m.calls[0].url.toString()).toBe('https://api.handlehaul.com/v1/users/natgeo/following?by=username&strict_order=true');
+    expect(m.calls[0].url.toString()).toBe('https://api.handlehaul.com/v1/instagram/users/natgeo/following?by=username&strict_order=true');
     expect(headersOf(m.calls[0])['X-Api-Key']).toBe('kd_test_abc');
     expect(headersOf(m.calls[0])['User-Agent']).toMatch(/^handlehaul-js\//);
     expect(res.data[0].position).toBe(1);
@@ -86,19 +86,19 @@ describe('requests', () => {
     await ig.audioTrending();
 
     expect(m.calls.map((c) => c.url.pathname + c.url.search)).toEqual([
-      '/v1/users/%4012345',
-      '/v1/users/by-id/528817151?fresh=true',
-      '/v1/users/528817151/followers?cursor=abcdefghijklmnopq',
-      '/v1/users/natgeo/reels?sort=views',
-      '/v1/search/users?q=coffee',
-      '/v1/search/places?lat=1.5&lng=2.5',
-      '/v1/posts/https%3A%2F%2Fwww.instagram.com%2Fp%2FC0abc123%2F',
-      '/v1/posts/stats?ids=a1%2Cb2',
-      '/v1/posts/C0abc123/comments?sort=newest',
-      '/v1/comments/111/replies?post=C0abc123',
-      '/v1/hashtags/%23space',
-      '/v1/places/444/posts?sort=recent',
-      '/v1/audio/trending',
+      '/v1/instagram/users/%4012345',
+      '/v1/instagram/users/by-id/528817151?fresh=true',
+      '/v1/instagram/users/528817151/followers?cursor=abcdefghijklmnopq',
+      '/v1/instagram/users/natgeo/reels?sort=views',
+      '/v1/instagram/search/users?q=coffee',
+      '/v1/instagram/search/places?lat=1.5&lng=2.5',
+      '/v1/instagram/posts/https%3A%2F%2Fwww.instagram.com%2Fp%2FC0abc123%2F',
+      '/v1/instagram/posts/stats?ids=a1%2Cb2',
+      '/v1/instagram/posts/C0abc123/comments?sort=newest',
+      '/v1/instagram/comments/111/replies?post=C0abc123',
+      '/v1/instagram/hashtags/%23space',
+      '/v1/instagram/places/444/posts?sort=recent',
+      '/v1/instagram/audio/trending',
     ]);
   });
 
@@ -202,7 +202,7 @@ describe('pagination', () => {
     const m = mockFetch(json(page(1, 2, 'next')), json(page(3, 2, null)));
     const hh = new HandleHaul({ apiKey: 'kd_test_x', fetch: m.fetch });
     let rows = 0;
-    for await (const p of hh.paginate('/users/natgeo/followers')) rows += p.data.length;
+    for await (const p of hh.paginate('/instagram/users/natgeo/followers')) rows += p.data.length;
     expect(rows).toBe(4);
   });
 });

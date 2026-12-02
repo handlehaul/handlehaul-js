@@ -17,19 +17,19 @@ export interface RawOption {
   raw?: boolean;
 }
 
-/** Options for `instagram.profileByUsername()` (GET /v1/users/by-username/{username}). */
+/** Options for `instagram.profileByUsername()` (GET /v1/instagram/users/by-username/{username}). */
 export interface InstagramProfileByUsernameParams extends RequestOptions, FreshOption {}
 
-/** Options for `instagram.profileById()` (GET /v1/users/by-id/{id}). */
+/** Options for `instagram.profileById()` (GET /v1/instagram/users/by-id/{id}). */
 export interface InstagramProfileByIdParams extends RequestOptions, FreshOption {}
 
-/** Options for `instagram.profile()` (GET /v1/users/{user}). */
+/** Options for `instagram.profile()` (GET /v1/instagram/users/{user}). */
 export interface InstagramProfileParams extends RequestOptions, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
 }
 
-/** Options for `instagram.followers()` (GET /v1/users/{user}/followers). */
+/** Options for `instagram.followers()` (GET /v1/instagram/users/{user}/followers). */
 export interface InstagramFollowersParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
@@ -37,7 +37,7 @@ export interface InstagramFollowersParams extends RequestOptions, CursorOption, 
   strictOrder?: boolean;
 }
 
-/** Options for `instagram.following()` (GET /v1/users/{user}/following). */
+/** Options for `instagram.following()` (GET /v1/instagram/users/{user}/following). */
 export interface InstagramFollowingParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
@@ -45,16 +45,16 @@ export interface InstagramFollowingParams extends RequestOptions, CursorOption, 
   strictOrder?: boolean;
 }
 
-/** Options for `instagram.posts()` (GET /v1/users/{user}/posts). */
+/** Options for `instagram.posts()` (GET /v1/instagram/users/{user}/posts). */
 export interface InstagramPostsParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
 }
 
-/** Options for `instagram.searchUsers()` (GET /v1/search/users). */
+/** Options for `instagram.searchUsers()` (GET /v1/instagram/search/users). */
 export interface InstagramSearchUsersParams extends RequestOptions, CursorOption, FreshOption {}
 
-/** Options for `instagram.reels()` (GET /v1/users/{user}/reels). */
+/** Options for `instagram.reels()` (GET /v1/instagram/users/{user}/reels). */
 export interface InstagramReelsParams extends RequestOptions, CursorOption, FreshOption {
   /** Order: recent or views (default recent). */
   sort?: 'recent' | 'views';
@@ -62,76 +62,76 @@ export interface InstagramReelsParams extends RequestOptions, CursorOption, Fres
   by?: 'username' | 'id';
 }
 
-/** Options for `instagram.tagged()` (GET /v1/users/{user}/tagged). */
+/** Options for `instagram.tagged()` (GET /v1/instagram/users/{user}/tagged). */
 export interface InstagramTaggedParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
 }
 
-/** Options for `instagram.reposts()` (GET /v1/users/{user}/reposts). */
+/** Options for `instagram.reposts()` (GET /v1/instagram/users/{user}/reposts). */
 export interface InstagramRepostsParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
 }
 
-/** Options for `instagram.stories()` (GET /v1/users/{user}/stories). */
+/** Options for `instagram.stories()` (GET /v1/instagram/users/{user}/stories). */
 export interface InstagramStoriesParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
 }
 
-/** Options for `instagram.highlights()` (GET /v1/users/{user}/highlights). */
+/** Options for `instagram.highlights()` (GET /v1/instagram/users/{user}/highlights). */
 export interface InstagramHighlightsParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
 }
 
-/** Options for `instagram.accountDetails()` (GET /v1/users/{user}/account-details). */
+/** Options for `instagram.accountDetails()` (GET /v1/instagram/users/{user}/account-details). */
 export interface InstagramAccountDetailsParams extends RequestOptions, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
 }
 
-/** Options for `instagram.related()` (GET /v1/users/{user}/related). */
+/** Options for `instagram.related()` (GET /v1/instagram/users/{user}/related). */
 export interface InstagramRelatedParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
 }
 
-/** Options for `instagram.postStats()` (GET /v1/posts/stats). */
+/** Options for `instagram.postStats()` (GET /v1/instagram/posts/stats). */
 export interface InstagramPostStatsParams extends RequestOptions, FreshOption {}
 
-/** Options for `instagram.post()` (GET /v1/posts/{post}). */
+/** Options for `instagram.post()` (GET /v1/instagram/posts/{post}). */
 export interface InstagramPostParams extends RequestOptions, FreshOption {}
 
-/** Options for `instagram.postComments()` (GET /v1/posts/{post}/comments). */
+/** Options for `instagram.postComments()` (GET /v1/instagram/posts/{post}/comments). */
 export interface InstagramPostCommentsParams extends RequestOptions, CursorOption, FreshOption {
   /** Order: top or newest (default top). */
   sort?: 'top' | 'newest';
 }
 
-/** Options for `instagram.postLikers()` (GET /v1/posts/{post}/likers). */
+/** Options for `instagram.postLikers()` (GET /v1/instagram/posts/{post}/likers). */
 export interface InstagramPostLikersParams extends RequestOptions, CursorOption, FreshOption {}
 
-/** Options for `instagram.commentReplies()` (GET /v1/comments/{comment}/replies). */
+/** Options for `instagram.commentReplies()` (GET /v1/instagram/comments/{comment}/replies). */
 export interface InstagramCommentRepliesParams extends RequestOptions, CursorOption, FreshOption {
   /** The post the comment belongs to (shortcode or id). */
   post: string;
 }
 
-/** Options for `instagram.commentLikers()` (GET /v1/comments/{comment}/likers). */
+/** Options for `instagram.commentLikers()` (GET /v1/instagram/comments/{comment}/likers). */
 export interface InstagramCommentLikersParams extends RequestOptions, CursorOption, FreshOption {}
 
-/** Options for `instagram.story()` (GET /v1/stories/{story}). */
+/** Options for `instagram.story()` (GET /v1/instagram/stories/{story}). */
 export interface InstagramStoryParams extends RequestOptions, FreshOption {}
 
-/** Options for `instagram.highlight()` (GET /v1/highlights/{highlight}). */
+/** Options for `instagram.highlight()` (GET /v1/instagram/highlights/{highlight}). */
 export interface InstagramHighlightParams extends RequestOptions, CursorOption, FreshOption {}
 
-/** Options for `instagram.searchHashtags()` (GET /v1/search/hashtags). */
+/** Options for `instagram.searchHashtags()` (GET /v1/instagram/search/hashtags). */
 export interface InstagramSearchHashtagsParams extends RequestOptions, CursorOption, FreshOption {}
 
-/** Options for `instagram.searchPlaces()` (GET /v1/search/places). */
+/** Options for `instagram.searchPlaces()` (GET /v1/instagram/search/places). */
 export interface InstagramSearchPlacesParams extends RequestOptions, CursorOption, FreshOption {
   /** What to search for (1 to 64 characters). */
   q?: string;
@@ -141,31 +141,31 @@ export interface InstagramSearchPlacesParams extends RequestOptions, CursorOptio
   lng?: number;
 }
 
-/** Options for `instagram.searchAudio()` (GET /v1/search/audio). */
+/** Options for `instagram.searchAudio()` (GET /v1/instagram/search/audio). */
 export interface InstagramSearchAudioParams extends RequestOptions, CursorOption, FreshOption {}
 
-/** Options for `instagram.hashtag()` (GET /v1/hashtags/{tag}). */
+/** Options for `instagram.hashtag()` (GET /v1/instagram/hashtags/{tag}). */
 export interface InstagramHashtagParams extends RequestOptions, FreshOption {}
 
-/** Options for `instagram.hashtagPosts()` (GET /v1/hashtags/{tag}/posts). */
+/** Options for `instagram.hashtagPosts()` (GET /v1/instagram/hashtags/{tag}/posts). */
 export interface InstagramHashtagPostsParams extends RequestOptions, CursorOption, FreshOption {}
 
-/** Options for `instagram.place()` (GET /v1/places/{place}). */
+/** Options for `instagram.place()` (GET /v1/instagram/places/{place}). */
 export interface InstagramPlaceParams extends RequestOptions, FreshOption {}
 
-/** Options for `instagram.placePosts()` (GET /v1/places/{place}/posts). */
+/** Options for `instagram.placePosts()` (GET /v1/instagram/places/{place}/posts). */
 export interface InstagramPlacePostsParams extends RequestOptions, CursorOption, FreshOption {
   /** Order: top or recent (default top). */
   sort?: 'top' | 'recent';
 }
 
-/** Options for `instagram.audioTrending()` (GET /v1/audio/trending). */
+/** Options for `instagram.audioTrending()` (GET /v1/instagram/audio/trending). */
 export interface InstagramAudioTrendingParams extends RequestOptions, CursorOption, FreshOption {}
 
-/** Options for `instagram.audio()` (GET /v1/audio/{audio}). */
+/** Options for `instagram.audio()` (GET /v1/instagram/audio/{audio}). */
 export interface InstagramAudioParams extends RequestOptions, FreshOption {}
 
-/** Options for `instagram.audioReels()` (GET /v1/audio/{audio}/reels). */
+/** Options for `instagram.audioReels()` (GET /v1/instagram/audio/{audio}/reels). */
 export interface InstagramAudioReelsParams extends RequestOptions, CursorOption, FreshOption {}
 
 /** Options for `tiktok.profile()` (GET /v1/tiktok/users/{user}). */
@@ -243,7 +243,7 @@ export interface TikTokTranscriptByUrlParams extends RequestOptions, FreshOption
   lang?: string;
 }
 
-/** Options for `resolve()` (GET /v1/resolve). */
+/** Options for `resolve()` (GET /v1/instagram/resolve). */
 export interface ResolveParams extends RequestOptions {}
 
 /** Options for `status()` (GET /v1/status). */
@@ -273,39 +273,39 @@ export class Instagram {
    * Profile by username.
    * The full public profile, including the numeric user id. 1 credit.
    *
-   * `GET /v1/users/by-username/{username}`
+   * `GET /v1/instagram/users/by-username/{username}`
    */
   profileByUsername(username: string, o: InstagramProfileByUsernameParams = {}): Promise<HandleHaulResponse<Profile>> {
-    return this.core.get(`/users/by-username/${enc(username)}`, { fresh: o.fresh }, o);
+    return this.core.get(`/instagram/users/by-username/${enc(username)}`, { fresh: o.fresh }, o);
   }
 
   /**
    * Profile by user id.
    * The full public profile for a numeric user id. 1 credit.
    *
-   * `GET /v1/users/by-id/{id}`
+   * `GET /v1/instagram/users/by-id/{id}`
    */
   profileById(id: string, o: InstagramProfileByIdParams = {}): Promise<HandleHaulResponse<Profile>> {
-    return this.core.get(`/users/by-id/${enc(id)}`, { fresh: o.fresh }, o);
+    return this.core.get(`/instagram/users/by-id/${enc(id)}`, { fresh: o.fresh }, o);
   }
 
   /**
    * Profile by username or id.
    * Same as the two routes above; accepts either. 1 credit.
    *
-   * `GET /v1/users/{user}`
+   * `GET /v1/instagram/users/{user}`
    *
    * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits).
    */
   profile(user: string, o: InstagramProfileParams = {}): Promise<HandleHaulResponse<Profile>> {
-    return this.core.get(`/users/${enc(user)}`, { by: o.by, fresh: o.fresh }, o);
+    return this.core.get(`/instagram/users/${enc(user)}`, { by: o.by, fresh: o.fresh }, o);
   }
 
   /**
    * Followers, newest first.
    * Up to 25 accounts a page. 1 credit a page.
    *
-   * `GET /v1/users/{user}/followers`
+   * `GET /v1/instagram/users/{user}/followers`
    *
    * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits).
    *
@@ -317,7 +317,7 @@ export class Instagram {
    * Following, newest first.
    * Up to about 200 accounts a page, newest first. 1 credit a page (free from cache).
    *
-   * `GET /v1/users/{user}/following`
+   * `GET /v1/instagram/users/{user}/following`
    *
    * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits).
    *
@@ -329,7 +329,7 @@ export class Instagram {
    * Recent posts.
    * Newest posts first, about 12 a page. 1 credit a page.
    *
-   * `GET /v1/users/{user}/posts`
+   * `GET /v1/instagram/users/{user}/posts`
    *
    * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits).
    *
@@ -341,7 +341,7 @@ export class Instagram {
    * Search accounts by name.
    * Up to about 40 results per search. 1 credit a page.
    *
-   * `GET /v1/search/users`
+   * `GET /v1/instagram/search/users`
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
@@ -351,7 +351,7 @@ export class Instagram {
    * Reels of an account, newest first (or most viewed).
    * 1 credit a page. Page size about 12.
    *
-   * `GET /v1/users/{user}/reels` · https://api.handlehaul.com/docs/instagram-reels-api
+   * `GET /v1/instagram/users/{user}/reels` · https://api.handlehaul.com/docs/instagram-reels-api
    *
    * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
    *
@@ -363,7 +363,7 @@ export class Instagram {
    * Posts the account is tagged in.
    * 1 credit a page. Page size about 12.
    *
-   * `GET /v1/users/{user}/tagged` · https://api.handlehaul.com/docs/instagram-tagged-posts-api
+   * `GET /v1/instagram/users/{user}/tagged` · https://api.handlehaul.com/docs/instagram-tagged-posts-api
    *
    * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
    *
@@ -375,7 +375,7 @@ export class Instagram {
    * Posts the account reposted.
    * 1 credit a page. Page size about 12.
    *
-   * `GET /v1/users/{user}/reposts` · https://api.handlehaul.com/docs/instagram-tagged-posts-api
+   * `GET /v1/instagram/users/{user}/reposts` · https://api.handlehaul.com/docs/instagram-tagged-posts-api
    *
    * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
    *
@@ -387,7 +387,7 @@ export class Instagram {
    * Live stories (last 24 hours).
    * 1 credit a page.
    *
-   * `GET /v1/users/{user}/stories` · https://api.handlehaul.com/docs/instagram-stories-api
+   * `GET /v1/instagram/users/{user}/stories` · https://api.handlehaul.com/docs/instagram-stories-api
    *
    * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
    *
@@ -399,7 +399,7 @@ export class Instagram {
    * Story highlights of an account.
    * 1 credit a page.
    *
-   * `GET /v1/users/{user}/highlights` · https://api.handlehaul.com/docs/instagram-highlights-api
+   * `GET /v1/instagram/users/{user}/highlights` · https://api.handlehaul.com/docs/instagram-highlights-api
    *
    * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
    *
@@ -411,19 +411,19 @@ export class Instagram {
    * When the account joined, its country and username changes.
    * 1 credit.
    *
-   * `GET /v1/users/{user}/account-details` · https://api.handlehaul.com/docs/instagram-account-details-api
+   * `GET /v1/instagram/users/{user}/account-details` · https://api.handlehaul.com/docs/instagram-account-details-api
    *
    * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
    */
   accountDetails(user: string, o: InstagramAccountDetailsParams = {}): Promise<HandleHaulResponse<AccountDetails>> {
-    return this.core.get(`/users/${enc(user)}/account-details`, { by: o.by, fresh: o.fresh }, o);
+    return this.core.get(`/instagram/users/${enc(user)}/account-details`, { by: o.by, fresh: o.fresh }, o);
   }
 
   /**
    * Accounts similar to this one.
    * 1 credit a page. Page size up to about 80.
    *
-   * `GET /v1/users/{user}/related` · https://api.handlehaul.com/docs/instagram-similar-accounts-api
+   * `GET /v1/instagram/users/{user}/related` · https://api.handlehaul.com/docs/instagram-similar-accounts-api
    *
    * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
    *
@@ -435,31 +435,31 @@ export class Instagram {
    * Like, comment and view counts for up to 20 posts in one call.
    * 1 credit.
    *
-   * `GET /v1/posts/stats` · https://api.handlehaul.com/docs/instagram-post-api
+   * `GET /v1/instagram/posts/stats` · https://api.handlehaul.com/docs/instagram-post-api
    *
    * @param ids 1 to 20 posts, comma-separated (shortcodes or ids).
    */
   postStats(ids: string | string[], o: InstagramPostStatsParams = {}): Promise<HandleHaulResponse<Array<MediaStats>>> {
-    return this.core.get(`/posts/stats`, { ids: (Array.isArray(ids) ? ids.join(',') : ids), fresh: o.fresh }, o);
+    return this.core.get(`/instagram/posts/stats`, { ids: (Array.isArray(ids) ? ids.join(',') : ids), fresh: o.fresh }, o);
   }
 
   /**
    * One post or reel by shortcode, id or URL.
    * 1 credit.
    *
-   * `GET /v1/posts/{post}` · https://api.handlehaul.com/docs/instagram-post-api
+   * `GET /v1/instagram/posts/{post}` · https://api.handlehaul.com/docs/instagram-post-api
    *
    * @param post Post shortcode, numeric post id, or an instagram.com/p|reel URL (URL-encoded).
    */
   post(post: string, o: InstagramPostParams = {}): Promise<HandleHaulResponse<Media>> {
-    return this.core.get(`/posts/${enc(post)}`, { fresh: o.fresh }, o);
+    return this.core.get(`/instagram/posts/${enc(post)}`, { fresh: o.fresh }, o);
   }
 
   /**
    * Comments on a post.
    * 1 credit a page. Page size about 15.
    *
-   * `GET /v1/posts/{post}/comments` · https://api.handlehaul.com/docs/instagram-comments-api
+   * `GET /v1/instagram/posts/{post}/comments` · https://api.handlehaul.com/docs/instagram-comments-api
    *
    * @param post Post shortcode, numeric post id, or an instagram.com/p|reel URL (URL-encoded).
    *
@@ -471,7 +471,7 @@ export class Instagram {
    * Accounts that liked a post.
    * 1 credit a page. Page size about 100.
    *
-   * `GET /v1/posts/{post}/likers` · https://api.handlehaul.com/docs/instagram-likers-api
+   * `GET /v1/instagram/posts/{post}/likers` · https://api.handlehaul.com/docs/instagram-likers-api
    *
    * @param post Post shortcode, numeric post id, or an instagram.com/p|reel URL (URL-encoded).
    *
@@ -483,7 +483,7 @@ export class Instagram {
    * Replies to a comment.
    * 1 credit a page.
    *
-   * `GET /v1/comments/{comment}/replies` · https://api.handlehaul.com/docs/instagram-comments-api
+   * `GET /v1/instagram/comments/{comment}/replies` · https://api.handlehaul.com/docs/instagram-comments-api
    *
    * @param comment Numeric comment id.
    *
@@ -495,7 +495,7 @@ export class Instagram {
    * Accounts that liked a comment.
    * 1 credit a page.
    *
-   * `GET /v1/comments/{comment}/likers` · https://api.handlehaul.com/docs/instagram-comments-api
+   * `GET /v1/instagram/comments/{comment}/likers` · https://api.handlehaul.com/docs/instagram-comments-api
    *
    * @param comment Numeric comment id.
    *
@@ -507,19 +507,19 @@ export class Instagram {
    * One story by id.
    * 1 credit.
    *
-   * `GET /v1/stories/{story}` · https://api.handlehaul.com/docs/instagram-stories-api
+   * `GET /v1/instagram/stories/{story}` · https://api.handlehaul.com/docs/instagram-stories-api
    *
    * @param story Numeric story id.
    */
   story(story: string, o: InstagramStoryParams = {}): Promise<HandleHaulResponse<Story>> {
-    return this.core.get(`/stories/${enc(story)}`, { fresh: o.fresh }, o);
+    return this.core.get(`/instagram/stories/${enc(story)}`, { fresh: o.fresh }, o);
   }
 
   /**
    * The stories inside a highlight.
    * 1 credit a page.
    *
-   * `GET /v1/highlights/{highlight}` · https://api.handlehaul.com/docs/instagram-highlights-api
+   * `GET /v1/instagram/highlights/{highlight}` · https://api.handlehaul.com/docs/instagram-highlights-api
    *
    * @param highlight Numeric highlight id.
    *
@@ -531,7 +531,7 @@ export class Instagram {
    * Find hashtags.
    * 1 credit a page.
    *
-   * `GET /v1/search/hashtags` · https://api.handlehaul.com/docs/instagram-hashtag-api
+   * `GET /v1/instagram/search/hashtags` · https://api.handlehaul.com/docs/instagram-hashtag-api
    *
    * @param q What to search for (1 to 64 characters).
    *
@@ -543,7 +543,7 @@ export class Instagram {
    * Find places by name or near a point.
    * 1 credit a page.
    *
-   * `GET /v1/search/places` · https://api.handlehaul.com/docs/instagram-location-api
+   * `GET /v1/instagram/search/places` · https://api.handlehaul.com/docs/instagram-location-api
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
@@ -553,7 +553,7 @@ export class Instagram {
    * Find songs and original audio.
    * 1 credit a page.
    *
-   * `GET /v1/search/audio` · https://api.handlehaul.com/docs/instagram-audio-api
+   * `GET /v1/instagram/search/audio` · https://api.handlehaul.com/docs/instagram-audio-api
    *
    * @param q What to search for (1 to 64 characters).
    *
@@ -565,19 +565,19 @@ export class Instagram {
    * A hashtag and its post count.
    * 1 credit.
    *
-   * `GET /v1/hashtags/{tag}` · https://api.handlehaul.com/docs/instagram-hashtag-api
+   * `GET /v1/instagram/hashtags/{tag}` · https://api.handlehaul.com/docs/instagram-hashtag-api
    *
    * @param tag Hashtag, with or without #.
    */
   hashtag(tag: string, o: InstagramHashtagParams = {}): Promise<HandleHaulResponse<Hashtag>> {
-    return this.core.get(`/hashtags/${enc(tag)}`, { fresh: o.fresh }, o);
+    return this.core.get(`/instagram/hashtags/${enc(tag)}`, { fresh: o.fresh }, o);
   }
 
   /**
    * Top posts for a hashtag.
    * 1 credit a page.
    *
-   * `GET /v1/hashtags/{tag}/posts` · https://api.handlehaul.com/docs/instagram-hashtag-api
+   * `GET /v1/instagram/hashtags/{tag}/posts` · https://api.handlehaul.com/docs/instagram-hashtag-api
    *
    * @param tag Hashtag, with or without #.
    *
@@ -589,19 +589,19 @@ export class Instagram {
    * A place: name, category, address, contact.
    * 1 credit.
    *
-   * `GET /v1/places/{place}` · https://api.handlehaul.com/docs/instagram-location-api
+   * `GET /v1/instagram/places/{place}` · https://api.handlehaul.com/docs/instagram-location-api
    *
    * @param place Numeric place (location) id.
    */
   place(place: string, o: InstagramPlaceParams = {}): Promise<HandleHaulResponse<Place>> {
-    return this.core.get(`/places/${enc(place)}`, { fresh: o.fresh }, o);
+    return this.core.get(`/instagram/places/${enc(place)}`, { fresh: o.fresh }, o);
   }
 
   /**
    * Top or recent posts tagged at a place.
    * 1 credit a page.
    *
-   * `GET /v1/places/{place}/posts` · https://api.handlehaul.com/docs/instagram-location-api
+   * `GET /v1/instagram/places/{place}/posts` · https://api.handlehaul.com/docs/instagram-location-api
    *
    * @param place Numeric place (location) id.
    *
@@ -613,7 +613,7 @@ export class Instagram {
    * Trending audio on Reels.
    * 1 credit a page.
    *
-   * `GET /v1/audio/trending` · https://api.handlehaul.com/docs/instagram-audio-api
+   * `GET /v1/instagram/audio/trending` · https://api.handlehaul.com/docs/instagram-audio-api
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
@@ -623,19 +623,19 @@ export class Instagram {
    * A song or original audio.
    * 1 credit.
    *
-   * `GET /v1/audio/{audio}` · https://api.handlehaul.com/docs/instagram-audio-api
+   * `GET /v1/instagram/audio/{audio}` · https://api.handlehaul.com/docs/instagram-audio-api
    *
    * @param audio Numeric audio id.
    */
   audio(audio: string, o: InstagramAudioParams = {}): Promise<HandleHaulResponse<Audio>> {
-    return this.core.get(`/audio/${enc(audio)}`, { fresh: o.fresh }, o);
+    return this.core.get(`/instagram/audio/${enc(audio)}`, { fresh: o.fresh }, o);
   }
 
   /**
    * Reels that use an audio.
    * 1 credit a page.
    *
-   * `GET /v1/audio/{audio}/reels` · https://api.handlehaul.com/docs/instagram-audio-api
+   * `GET /v1/instagram/audio/{audio}/reels` · https://api.handlehaul.com/docs/instagram-audio-api
    *
    * @param audio Numeric audio id.
    *
@@ -645,28 +645,28 @@ export class Instagram {
 
   constructor(core: HandleHaulCore) {
     this.core = core;
-    this.followers = core._list<FollowItem, InstagramFollowersParams>((user) => `/users/${enc(user)}/followers`, (_user, o) => ({ by: o.by, cursor: o.cursor, strict_order: o.strictOrder, fresh: o.fresh }));
-    this.following = core._list<FollowItem, InstagramFollowingParams>((user) => `/users/${enc(user)}/following`, (_user, o) => ({ by: o.by, cursor: o.cursor, strict_order: o.strictOrder, fresh: o.fresh }));
-    this.posts = core._list<Post, InstagramPostsParams>((user) => `/users/${enc(user)}/posts`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
-    this.searchUsers = core._list<User, InstagramSearchUsersParams>(() => `/search/users`, (q, o) => ({ q: q, cursor: o.cursor, fresh: o.fresh }));
-    this.reels = core._list<Media, InstagramReelsParams>((user) => `/users/${enc(user)}/reels`, (_user, o) => ({ sort: o.sort, by: o.by, cursor: o.cursor, fresh: o.fresh }));
-    this.tagged = core._list<Media, InstagramTaggedParams>((user) => `/users/${enc(user)}/tagged`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
-    this.reposts = core._list<Media, InstagramRepostsParams>((user) => `/users/${enc(user)}/reposts`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
-    this.stories = core._list<Story, InstagramStoriesParams>((user) => `/users/${enc(user)}/stories`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
-    this.highlights = core._list<Highlight, InstagramHighlightsParams>((user) => `/users/${enc(user)}/highlights`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
-    this.related = core._list<User, InstagramRelatedParams>((user) => `/users/${enc(user)}/related`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
-    this.postComments = core._list<Comment, InstagramPostCommentsParams>((post) => `/posts/${enc(post)}/comments`, (_post, o) => ({ sort: o.sort, cursor: o.cursor, fresh: o.fresh }));
-    this.postLikers = core._list<User, InstagramPostLikersParams>((post) => `/posts/${enc(post)}/likers`, (_post, o) => ({ cursor: o.cursor, fresh: o.fresh }));
-    this.commentReplies = core._list<Comment, InstagramCommentRepliesParams>((comment) => `/comments/${enc(comment)}/replies`, (_comment, o) => ({ post: o.post, cursor: o.cursor, fresh: o.fresh }));
-    this.commentLikers = core._list<User, InstagramCommentLikersParams>((comment) => `/comments/${enc(comment)}/likers`, (_comment, o) => ({ cursor: o.cursor, fresh: o.fresh }));
-    this.highlight = core._list<Story, InstagramHighlightParams>((highlight) => `/highlights/${enc(highlight)}`, (_highlight, o) => ({ cursor: o.cursor, fresh: o.fresh }));
-    this.searchHashtags = core._list<Hashtag, InstagramSearchHashtagsParams>(() => `/search/hashtags`, (q, o) => ({ q: q, cursor: o.cursor, fresh: o.fresh }));
-    this.searchPlaces = core._keylessList<Place, InstagramSearchPlacesParams>(`/search/places`, (o) => ({ q: o.q, lat: o.lat, lng: o.lng, cursor: o.cursor, fresh: o.fresh }));
-    this.searchAudio = core._list<Audio, InstagramSearchAudioParams>(() => `/search/audio`, (q, o) => ({ q: q, cursor: o.cursor, fresh: o.fresh }));
-    this.hashtagPosts = core._list<Media, InstagramHashtagPostsParams>((tag) => `/hashtags/${enc(tag)}/posts`, (_tag, o) => ({ cursor: o.cursor, fresh: o.fresh }));
-    this.placePosts = core._list<Media, InstagramPlacePostsParams>((place) => `/places/${enc(place)}/posts`, (_place, o) => ({ sort: o.sort, cursor: o.cursor, fresh: o.fresh }));
-    this.audioTrending = core._keylessList<Audio, InstagramAudioTrendingParams>(`/audio/trending`, (o) => ({ cursor: o.cursor, fresh: o.fresh }));
-    this.audioReels = core._list<Media, InstagramAudioReelsParams>((audio) => `/audio/${enc(audio)}/reels`, (_audio, o) => ({ cursor: o.cursor, fresh: o.fresh }));
+    this.followers = core._list<FollowItem, InstagramFollowersParams>((user) => `/instagram/users/${enc(user)}/followers`, (_user, o) => ({ by: o.by, cursor: o.cursor, strict_order: o.strictOrder, fresh: o.fresh }));
+    this.following = core._list<FollowItem, InstagramFollowingParams>((user) => `/instagram/users/${enc(user)}/following`, (_user, o) => ({ by: o.by, cursor: o.cursor, strict_order: o.strictOrder, fresh: o.fresh }));
+    this.posts = core._list<Post, InstagramPostsParams>((user) => `/instagram/users/${enc(user)}/posts`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
+    this.searchUsers = core._list<User, InstagramSearchUsersParams>(() => `/instagram/search/users`, (q, o) => ({ q: q, cursor: o.cursor, fresh: o.fresh }));
+    this.reels = core._list<Media, InstagramReelsParams>((user) => `/instagram/users/${enc(user)}/reels`, (_user, o) => ({ sort: o.sort, by: o.by, cursor: o.cursor, fresh: o.fresh }));
+    this.tagged = core._list<Media, InstagramTaggedParams>((user) => `/instagram/users/${enc(user)}/tagged`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
+    this.reposts = core._list<Media, InstagramRepostsParams>((user) => `/instagram/users/${enc(user)}/reposts`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
+    this.stories = core._list<Story, InstagramStoriesParams>((user) => `/instagram/users/${enc(user)}/stories`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
+    this.highlights = core._list<Highlight, InstagramHighlightsParams>((user) => `/instagram/users/${enc(user)}/highlights`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
+    this.related = core._list<User, InstagramRelatedParams>((user) => `/instagram/users/${enc(user)}/related`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
+    this.postComments = core._list<Comment, InstagramPostCommentsParams>((post) => `/instagram/posts/${enc(post)}/comments`, (_post, o) => ({ sort: o.sort, cursor: o.cursor, fresh: o.fresh }));
+    this.postLikers = core._list<User, InstagramPostLikersParams>((post) => `/instagram/posts/${enc(post)}/likers`, (_post, o) => ({ cursor: o.cursor, fresh: o.fresh }));
+    this.commentReplies = core._list<Comment, InstagramCommentRepliesParams>((comment) => `/instagram/comments/${enc(comment)}/replies`, (_comment, o) => ({ post: o.post, cursor: o.cursor, fresh: o.fresh }));
+    this.commentLikers = core._list<User, InstagramCommentLikersParams>((comment) => `/instagram/comments/${enc(comment)}/likers`, (_comment, o) => ({ cursor: o.cursor, fresh: o.fresh }));
+    this.highlight = core._list<Story, InstagramHighlightParams>((highlight) => `/instagram/highlights/${enc(highlight)}`, (_highlight, o) => ({ cursor: o.cursor, fresh: o.fresh }));
+    this.searchHashtags = core._list<Hashtag, InstagramSearchHashtagsParams>(() => `/instagram/search/hashtags`, (q, o) => ({ q: q, cursor: o.cursor, fresh: o.fresh }));
+    this.searchPlaces = core._keylessList<Place, InstagramSearchPlacesParams>(`/instagram/search/places`, (o) => ({ q: o.q, lat: o.lat, lng: o.lng, cursor: o.cursor, fresh: o.fresh }));
+    this.searchAudio = core._list<Audio, InstagramSearchAudioParams>(() => `/instagram/search/audio`, (q, o) => ({ q: q, cursor: o.cursor, fresh: o.fresh }));
+    this.hashtagPosts = core._list<Media, InstagramHashtagPostsParams>((tag) => `/instagram/hashtags/${enc(tag)}/posts`, (_tag, o) => ({ cursor: o.cursor, fresh: o.fresh }));
+    this.placePosts = core._list<Media, InstagramPlacePostsParams>((place) => `/instagram/places/${enc(place)}/posts`, (_place, o) => ({ sort: o.sort, cursor: o.cursor, fresh: o.fresh }));
+    this.audioTrending = core._keylessList<Audio, InstagramAudioTrendingParams>(`/instagram/audio/trending`, (o) => ({ cursor: o.cursor, fresh: o.fresh }));
+    this.audioReels = core._list<Media, InstagramAudioReelsParams>((audio) => `/instagram/audio/${enc(audio)}/reels`, (_audio, o) => ({ cursor: o.cursor, fresh: o.fresh }));
   }
 }
 
@@ -922,10 +922,10 @@ export class HandleHaulRoot extends HandleHaulCore {
   /**
    * Instagram URL → type and ids (free).
    *
-   * `GET /v1/resolve`
+   * `GET /v1/instagram/resolve`
    */
   resolve(url: string, o: ResolveParams = {}): Promise<HandleHaulResponse<ResolveResult>> {
-    return this.get(`/resolve`, { url: url }, o);
+    return this.get(`/instagram/resolve`, { url: url }, o);
   }
 
   /**

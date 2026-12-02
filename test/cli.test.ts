@@ -34,7 +34,7 @@ describe('cli', () => {
   it('instagram followers <user> --pages 3 merges three pages', async () => {
     const r = await cli(['instagram', 'followers', 'natgeo', '--pages', '3'], [json(page(1, 25, 'c2')), json(page(26, 25, 'c3')), json(page(51, 25, 'c4'))]);
     expect(r.code).toBe(0);
-    expect(r.calls.map(pathOf)).toEqual(['/v1/users/natgeo/followers', '/v1/users/natgeo/followers?cursor=c2', '/v1/users/natgeo/followers?cursor=c3']);
+    expect(r.calls.map(pathOf)).toEqual(['/v1/instagram/users/natgeo/followers', '/v1/instagram/users/natgeo/followers?cursor=c2', '/v1/instagram/users/natgeo/followers?cursor=c3']);
     const body = JSON.parse(r.out);
     expect(body.data).toHaveLength(75);
     expect(body.data[74].position).toBe(75);
@@ -67,15 +67,15 @@ describe('cli', () => {
 
   it('route options become flags (enum, boolean, required query, positional search)', async () => {
     const r1 = await cli(['ig', 'reels', 'natgeo', '--sort', 'views', '--fresh']);
-    expect(pathOf(r1.calls[0])).toBe('/v1/users/natgeo/reels?sort=views&fresh=true');
+    expect(pathOf(r1.calls[0])).toBe('/v1/instagram/users/natgeo/reels?sort=views&fresh=true');
     const r2 = await cli(['tiktok', 'search', 'space shuttle', '--type=videos', '--region', 'US']);
     expect(pathOf(r2.calls[0])).toBe('/v1/tiktok/search?q=space+shuttle&type=videos&region=US');
     const r3 = await cli(['ig', 'comment-replies', '111', '--post', 'C0abc']);
-    expect(pathOf(r3.calls[0])).toBe('/v1/comments/111/replies?post=C0abc');
+    expect(pathOf(r3.calls[0])).toBe('/v1/instagram/comments/111/replies?post=C0abc');
     const r4 = await cli(['ig', 'search-places', '--lat', '-33.86', '--lng', '151.2']);
-    expect(pathOf(r4.calls[0])).toBe('/v1/search/places?lat=-33.86&lng=151.2');
+    expect(pathOf(r4.calls[0])).toBe('/v1/instagram/search/places?lat=-33.86&lng=151.2');
     const r5 = await cli(['ig', 'following', 'natgeo', '--strict-order']);
-    expect(pathOf(r5.calls[0])).toBe('/v1/users/natgeo/following?strict_order=true');
+    expect(pathOf(r5.calls[0])).toBe('/v1/instagram/users/natgeo/following?strict_order=true');
     const r6 = await cli(['tiktok', 'transcript-by-url', 'https://www.tiktok.com/@a/video/1']);
     expect(pathOf(r6.calls[0])).toBe('/v1/tiktok/post/transcript?url=https%3A%2F%2Fwww.tiktok.com%2F%40a%2Fvideo%2F1');
   });
@@ -87,7 +87,7 @@ describe('cli', () => {
     expect(r2.code).toBe(0);
     expect((r2.calls[0].init.headers as Record<string, string>)['X-Api-Key']).toBeUndefined();
     const r3 = await cli(['resolve', 'https://www.instagram.com/p/C0abc/']);
-    expect(pathOf(r3.calls[0])).toBe('/v1/resolve?url=https%3A%2F%2Fwww.instagram.com%2Fp%2FC0abc%2F');
+    expect(pathOf(r3.calls[0])).toBe('/v1/instagram/resolve?url=https%3A%2F%2Fwww.instagram.com%2Fp%2FC0abc%2F');
   });
 
   it('--key and HANDLEHAUL_KEY work; no key exits 1 without a call', async () => {

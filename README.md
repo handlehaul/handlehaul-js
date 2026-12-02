@@ -244,38 +244,38 @@ handlehaul account | status | resolve <url>
 
 | Method | Endpoint | Returns |
 |---|---|---|
-| `instagram.profile(user, { by? })` | `GET /v1/users/{user}` | `Profile` |
-| `instagram.profileByUsername(username)` | `GET /v1/users/by-username/{username}` | `Profile` |
-| `instagram.profileById(id)` | `GET /v1/users/by-id/{id}` | `Profile` |
-| `instagram.followers(user, { by?, strictOrder? })` | `GET /v1/users/{user}/followers` | page of `FollowItem`, newest first |
-| `instagram.following(user, { by?, strictOrder? })` | `GET /v1/users/{user}/following` | page of `FollowItem`, newest first |
-| `instagram.posts(user)` | `GET /v1/users/{user}/posts` | page of `Post` |
-| `instagram.reels(user, { sort? })` | `GET /v1/users/{user}/reels` | page of `Media` |
-| `instagram.tagged(user)` | `GET /v1/users/{user}/tagged` | page of `Media` |
-| `instagram.reposts(user)` | `GET /v1/users/{user}/reposts` | page of `Media` |
-| `instagram.stories(user)` | `GET /v1/users/{user}/stories` | page of `Story` |
-| `instagram.highlights(user)` | `GET /v1/users/{user}/highlights` | page of `Highlight` |
-| `instagram.accountDetails(user)` | `GET /v1/users/{user}/account-details` | `AccountDetails` |
-| `instagram.related(user)` | `GET /v1/users/{user}/related` | page of `User` |
-| `instagram.searchUsers(q)` | `GET /v1/search/users` | page of `User` |
-| `instagram.searchHashtags(q)` | `GET /v1/search/hashtags` | page of `Hashtag` |
-| `instagram.searchPlaces({ q?, lat?, lng? })` | `GET /v1/search/places` | page of `Place` |
-| `instagram.searchAudio(q)` | `GET /v1/search/audio` | page of `Audio` |
-| `instagram.post(post)` | `GET /v1/posts/{post}` | `Media` |
-| `instagram.postStats(ids)` | `GET /v1/posts/stats` | `MediaStats[]` (1 to 20 posts) |
-| `instagram.postComments(post, { sort? })` | `GET /v1/posts/{post}/comments` | page of `Comment` |
-| `instagram.postLikers(post)` | `GET /v1/posts/{post}/likers` | page of `User` |
-| `instagram.commentReplies(comment, { post })` | `GET /v1/comments/{comment}/replies` | page of `Comment` |
-| `instagram.commentLikers(comment)` | `GET /v1/comments/{comment}/likers` | page of `User` |
-| `instagram.story(story)` | `GET /v1/stories/{story}` | `Story` |
-| `instagram.highlight(highlight)` | `GET /v1/highlights/{highlight}` | page of `Story` |
-| `instagram.hashtag(tag)` | `GET /v1/hashtags/{tag}` | `Hashtag` |
-| `instagram.hashtagPosts(tag)` | `GET /v1/hashtags/{tag}/posts` | page of `Media` |
-| `instagram.place(place)` | `GET /v1/places/{place}` | `Place` |
-| `instagram.placePosts(place, { sort? })` | `GET /v1/places/{place}/posts` | page of `Media` |
-| `instagram.audio(audio)` | `GET /v1/audio/{audio}` | `Audio` |
-| `instagram.audioReels(audio)` | `GET /v1/audio/{audio}/reels` | page of `Media` |
-| `instagram.audioTrending()` | `GET /v1/audio/trending` | page of `Audio` |
+| `instagram.profile(user, { by? })` | `GET /v1/instagram/users/{user}` | `Profile` |
+| `instagram.profileByUsername(username)` | `GET /v1/instagram/users/by-username/{username}` | `Profile` |
+| `instagram.profileById(id)` | `GET /v1/instagram/users/by-id/{id}` | `Profile` |
+| `instagram.followers(user, { by?, strictOrder? })` | `GET /v1/instagram/users/{user}/followers` | page of `FollowItem`, newest first |
+| `instagram.following(user, { by?, strictOrder? })` | `GET /v1/instagram/users/{user}/following` | page of `FollowItem`, newest first |
+| `instagram.posts(user)` | `GET /v1/instagram/users/{user}/posts` | page of `Post` |
+| `instagram.reels(user, { sort? })` | `GET /v1/instagram/users/{user}/reels` | page of `Media` |
+| `instagram.tagged(user)` | `GET /v1/instagram/users/{user}/tagged` | page of `Media` |
+| `instagram.reposts(user)` | `GET /v1/instagram/users/{user}/reposts` | page of `Media` |
+| `instagram.stories(user)` | `GET /v1/instagram/users/{user}/stories` | page of `Story` |
+| `instagram.highlights(user)` | `GET /v1/instagram/users/{user}/highlights` | page of `Highlight` |
+| `instagram.accountDetails(user)` | `GET /v1/instagram/users/{user}/account-details` | `AccountDetails` |
+| `instagram.related(user)` | `GET /v1/instagram/users/{user}/related` | page of `User` |
+| `instagram.searchUsers(q)` | `GET /v1/instagram/search/users` | page of `User` |
+| `instagram.searchHashtags(q)` | `GET /v1/instagram/search/hashtags` | page of `Hashtag` |
+| `instagram.searchPlaces({ q?, lat?, lng? })` | `GET /v1/instagram/search/places` | page of `Place` |
+| `instagram.searchAudio(q)` | `GET /v1/instagram/search/audio` | page of `Audio` |
+| `instagram.post(post)` | `GET /v1/instagram/posts/{post}` | `Media` |
+| `instagram.postStats(ids)` | `GET /v1/instagram/posts/stats` | `MediaStats[]` (1 to 20 posts) |
+| `instagram.postComments(post, { sort? })` | `GET /v1/instagram/posts/{post}/comments` | page of `Comment` |
+| `instagram.postLikers(post)` | `GET /v1/instagram/posts/{post}/likers` | page of `User` |
+| `instagram.commentReplies(comment, { post })` | `GET /v1/instagram/comments/{comment}/replies` | page of `Comment` |
+| `instagram.commentLikers(comment)` | `GET /v1/instagram/comments/{comment}/likers` | page of `User` |
+| `instagram.story(story)` | `GET /v1/instagram/stories/{story}` | `Story` |
+| `instagram.highlight(highlight)` | `GET /v1/instagram/highlights/{highlight}` | page of `Story` |
+| `instagram.hashtag(tag)` | `GET /v1/instagram/hashtags/{tag}` | `Hashtag` |
+| `instagram.hashtagPosts(tag)` | `GET /v1/instagram/hashtags/{tag}/posts` | page of `Media` |
+| `instagram.place(place)` | `GET /v1/instagram/places/{place}` | `Place` |
+| `instagram.placePosts(place, { sort? })` | `GET /v1/instagram/places/{place}/posts` | page of `Media` |
+| `instagram.audio(audio)` | `GET /v1/instagram/audio/{audio}` | `Audio` |
+| `instagram.audioReels(audio)` | `GET /v1/instagram/audio/{audio}/reels` | page of `Media` |
+| `instagram.audioTrending()` | `GET /v1/instagram/audio/trending` | page of `Audio` |
 | `tiktok.profile(user)` | `GET /v1/tiktok/users/{user}` | `TikTokProfile` |
 | `tiktok.posts(user)` | `GET /v1/tiktok/users/{user}/posts` | page of `TikTokPost`, newest first |
 | `tiktok.reposts(user)` | `GET /v1/tiktok/users/{user}/reposts` | page of `TikTokPost` |
@@ -295,7 +295,7 @@ handlehaul account | status | resolve <url>
 | `tiktok.hashtag(tag)` | `GET /v1/tiktok/hashtags/{tag}` | `TikTokHashtag` |
 | `tiktok.hashtagPosts(tag)` | `GET /v1/tiktok/hashtags/{tag}/posts` | page of `TikTokPost` |
 | `tiktok.search(q, { type?, region? })` | `GET /v1/tiktok/search` | page of `TikTokUser` / `TikTokPost` / `TikTokLive` / `TikTokMusic` (follows `type`) |
-| `resolve(url)` | `GET /v1/resolve` | `ResolveResult` (free) |
+| `resolve(url)` | `GET /v1/instagram/resolve` | `ResolveResult` (free) |
 | `account()` | `GET /v1/account` | `Account` (free) |
 | `status()` | `GET /v1/status` | service status (no key) |
 | `get(path, query)` / `paginate(path, query)` | any `GET /v1/...` | raw JSON / async iterator of pages |
