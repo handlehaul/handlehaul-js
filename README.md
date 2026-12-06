@@ -1,8 +1,10 @@
+<a href="https://handlehaul.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/handlehaul/handlehaul-js/main/.github/assets/logo-on-dark.png"><img src="https://raw.githubusercontent.com/handlehaul/handlehaul-js/main/.github/assets/logo.png" alt="HandleHaul" width="233" height="48"></picture></a>
+
 # handlehaul
 
-[![npm](https://img.shields.io/npm/v/handlehaul.svg)](https://www.npmjs.com/package/handlehaul)
+[![npm](https://img.shields.io/npm/v/handlehaul.svg?color=0A0A0A)](https://www.npmjs.com/package/handlehaul)
 [![CI](https://github.com/handlehaul/handlehaul-js/actions/workflows/ci.yml/badge.svg)](https://github.com/handlehaul/handlehaul-js/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0A0A0A.svg)](LICENSE)
 
 The official JavaScript/TypeScript SDK and CLI for the [HandleHaul API](https://handlehaul.com). Give it a handle and it returns public Instagram and TikTok data as clean JSON: profiles, newest-first followers and following, posts, reels, stories, comments, likers, hashtags, places, audio, TikTok transcripts and search.
 
