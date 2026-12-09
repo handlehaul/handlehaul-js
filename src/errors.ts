@@ -68,7 +68,7 @@ export class PrivateAccountError extends PermissionDeniedError {}
 export class NotFoundError extends HandleHaulError {}
 /** 429 `rate_limited`, `concurrency_limited`, `promo_rate_limited`, `key_quota_exceeded`, `too_many_bad_keys`. Not charged. */
 export class RateLimitError extends HandleHaulError {}
-/** 5xx `upstream_unavailable`, `upstream_timeout`, `service_busy`, `order_unavailable`, `platform_disabled`, `internal_error`. Not charged. */
+/** 5xx `upstream_unavailable`, `upstream_timeout`, `service_busy`, `order_unavailable`, `platform_disabled`, `internal_error`. */
 export class ServerError extends HandleHaulError {}
 /** The request never got an answer (DNS, TLS, connection reset...). */
 export class HandleHaulConnectionError extends HandleHaulError {}

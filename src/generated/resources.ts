@@ -33,7 +33,7 @@ export interface InstagramProfileParams extends RequestOptions, FreshOption {
 export interface InstagramFollowersParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
-  /** true: answer order_unavailable (free) instead of a list that is not newest first. */
+  /** true: always ask for newest first; if no newest-first list is available you get meta.order "unspecified" or 503 order_unavailable. */
   strictOrder?: boolean;
 }
 
@@ -41,7 +41,7 @@ export interface InstagramFollowersParams extends RequestOptions, CursorOption, 
 export interface InstagramFollowingParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
-  /** true: answer order_unavailable (free) instead of a list that is not newest first. */
+  /** true: always ask for newest first; if no newest-first list is available you get meta.order "unspecified" or 503 order_unavailable. */
   strictOrder?: boolean;
 }
 

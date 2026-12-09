@@ -79,7 +79,7 @@ await hh.instagram.searchPlaces({ lat: 48.8584, lng: 2.2945 });
 await hh.instagram.audioTrending();
 ```
 
-Instagram shares no follow dates with anyone. To know *when* a follow happened, save the first page on a schedule and compare: see [`examples/new-followers-diff.ts`](examples/new-followers-diff.ts). A row missing from one call is not an unfollow (a page can come back one row short); confirm over several calls. Want only newest-first answers? Pass `strictOrder: true` and a rare call that cannot deliver that order answers `503 order_unavailable` (free) instead.
+Instagram shares no follow dates with anyone. To know *when* a follow happened, save the first page on a schedule and compare: see [`examples/new-followers-diff.ts`](examples/new-followers-diff.ts). A row missing from one call is not an unfollow (a page can come back one row short); confirm over several calls. Want only newest-first answers? Pass `strictOrder: true`: it always asks for newest first, and if no newest-first list is available you get `meta.order: "unspecified"` or `503 order_unavailable`. Check `meta.order` and retry.
 
 ## TikTok
 

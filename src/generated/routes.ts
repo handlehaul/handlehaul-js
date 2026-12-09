@@ -195,7 +195,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true: answer order_unavailable (free) instead of a list that is not newest first."
+        "description": "true: always ask for newest first; if no newest-first list is available you get meta.order \"unspecified\" or 503 order_unavailable."
       },
       {
         "name": "fresh",
@@ -255,7 +255,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true: answer order_unavailable (free) instead of a list that is not newest first."
+        "description": "true: always ask for newest first; if no newest-first list is available you get meta.order \"unspecified\" or 503 order_unavailable."
       },
       {
         "name": "fresh",
