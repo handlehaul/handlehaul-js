@@ -7,7 +7,11 @@ import { json, meta, mockFetch } from './helpers.js';
 
 // Tests run from the package root.
 const spec = JSON.parse(readFileSync(resolve(process.cwd(), 'spec/openapi.json'), 'utf8'));
-const specOps = Object.entries(spec.paths as Record<string, Record<string, { operationId: string }>>).flatMap(([path, item]) =>
+// The SDK covers Instagram, TikTok and the root utilities (beta platforms are skipped by the generator).
+const inSdk = (path: string) => /^\/(instagram|tiktok)\//.test(path) || ['/account', '/status'].includes(path);
+const specOps = Object.entries(spec.paths as Record<string, Record<string, { operationId: string }>>)
+  .filter(([path]) => inSdk(path))
+  .flatMap(([path, item]) =>
   Object.entries(item).map(([method, op]) => ({ path, method, id: op.operationId })),
 );
 

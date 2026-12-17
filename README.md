@@ -8,7 +8,7 @@
 
 The official JavaScript/TypeScript SDK and CLI for the [HandleHaul API](https://handlehaul.com). Give it a handle and it returns public Instagram and TikTok data as clean JSON: profiles, newest-first followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search.
 
-- **Every endpoint:** all 63 API v1 routes, generated from the [OpenAPI spec](https://api.handlehaul.com/openapi.json), with full TypeScript types for parameters and responses.
+- **Every endpoint:** all 63 Instagram, TikTok and account API v1 routes, generated from the [OpenAPI spec](https://api.handlehaul.com/openapi.json), with full TypeScript types for parameters and responses.
 - **Zero dependencies:** uses the global `fetch`. Node 18+, Bun, Deno, Cloudflare Workers, Vercel Edge. ESM and CommonJS.
 - **Batteries included:** async iterators for cursor pagination, retries on `429`/`5xx` that respect `Retry-After`, timeouts, typed errors, and what each call cost in `meta`.
 - **A CLI in the same package:** `npx handlehaul tiktok profile nasa`.
@@ -147,7 +147,7 @@ const first = await hh.instagram.posts('natgeo');
 if (first.pagination.has_more) await hh.instagram.posts('natgeo', { cursor: first.pagination.next_cursor! });
 ```
 
-Cursors are opaque and sealed: pass `pagination.next_cursor` back as-is, never build or edit one. For a route this SDK version does not know yet, `hh.get(path, query)` and `hh.paginate(path, query)` work on any `/v1` path.
+Cursors are opaque and sealed: pass `pagination.next_cursor` back as-is, never build or edit one. For a route this SDK version does not know yet, `hh.get(path, query)` and `hh.paginate(path, query)` work on any `/v1` path. The beta platforms (YouTube, Reddit, X, Telegram, Bluesky, Pinterest) are reachable that way until they get typed methods, for example `hh.get('/youtube/videos/dQw4w9WgXcQ')`.
 
 ## Errors
 

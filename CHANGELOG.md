@@ -4,7 +4,7 @@ All notable changes to this package are documented here. This project follows [S
 
 ## 0.2.0 (2026-12-17)
 
-Nine new Instagram methods; the client now covers all 63 HandleHaul API v1 routes (41 Instagram, 19 TikTok, 3 account and utility).
+Nine new Instagram methods; the client now covers all 63 Instagram, TikTok and account routes of the HandleHaul API v1 (41 Instagram, 19 TikTok, 3 account and utility).
 
 - `instagram.searchFollowing(user, { q })`: search inside the accounts a user follows (does A follow B?).
 - `instagram.postLikersAll(post)`: a post's likers in one call. Instagram returns at most about 100 (up to about 200 on some posts), so this is not every liker: `meta.truncated` is true when the list is partial, false when it is complete, null when the post hides its like count, and `meta.like_count` is the post's count.
@@ -17,6 +17,7 @@ Nine new Instagram methods; the client now covers all 63 HandleHaul API v1 route
 - `instagram.postComments(post, { sort: 'verified' })`.
 - `strictOrder: true` on followers and following no longer answers `order_unavailable`: it asks for newest-first order even when that is slow. Check `meta.order`.
 - `Account.plan` is `payg`, `starter`, `growth` or `pro`.
+- The beta platforms (YouTube, Reddit, X, Telegram, Bluesky, Pinterest) have no typed methods yet: reach them with `hh.get()` / `hh.paginate()`. The generator skips their routes and schemas, so pulling a newer spec does not break.
 - Docs use the `hh_live_` / `hh_test_` key prefixes; the live-key-in-browser warning recognises them.
 - Every successful call costs 1 credit (+1 when a username must be looked up on a user list); `hh_test_` keys return sample data for free; private accounts answer `403 private_account` (free).
 
