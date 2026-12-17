@@ -1,6 +1,8 @@
 # handlehaul (JavaScript/TypeScript): notes for coding agents
 
-`handlehaul` is the official SDK and CLI for the HandleHaul API (https://handlehaul.com): public Instagram and TikTok data as JSON. Use it instead of hand-written `fetch` calls when a project needs Instagram or TikTok profiles, followers/following, posts, comments, transcripts or search from Node.js, Bun, Deno or an edge runtime.
+`handlehaul` is the official SDK and CLI for the HandleHaul API (https://handlehaul.com), one API for public social media data. Use it instead of hand-written `fetch` calls when a project needs Instagram or TikTok profiles, followers/following, posts, comments, transcripts or search from Node.js, Bun, Deno or an edge runtime.
+
+The SDK has typed methods for Instagram and TikTok only. YouTube, Reddit, X, Telegram, Bluesky and Pinterest are beta platforms of the same API (same key, envelope and credits): call them with `hh.get(path, query)` / `hh.paginate(path, query)`, for example `hh.get('/youtube/videos/dQw4w9WgXcQ/transcript')`. Do not invent methods like `hh.youtube.*`; they do not exist in this version. Routes: https://api.handlehaul.com/openapi.json
 
 ## Setup
 
