@@ -6,9 +6,11 @@
 [![CI](https://github.com/handlehaul/handlehaul-js/actions/workflows/ci.yml/badge.svg)](https://github.com/handlehaul/handlehaul-js/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0A0A0A.svg)](LICENSE)
 
-The official JavaScript/TypeScript SDK and CLI for the [HandleHaul API](https://handlehaul.com). Give it a handle and it returns public Instagram and TikTok data as clean JSON: profiles, newest-first followers and following, posts, reels, stories, comments, likers, hashtags, places, audio, TikTok transcripts and search.
+The official JavaScript/TypeScript SDK and CLI for the [HandleHaul API](https://handlehaul.com), one API for public social media data. Give it a handle and it returns clean JSON: Instagram and TikTok profiles, newest-first followers and following, posts, reels, stories, comments, likers, hashtags, places, audio, TikTok transcripts and search.
 
-- **Every endpoint:** all 54 API v1 routes, generated from the [OpenAPI spec](https://api.handlehaul.com/openapi.json), with full TypeScript types for parameters and responses.
+The API covers 8 platforms with 77 endpoints. Instagram (36) and TikTok (19) are generally available; YouTube, Reddit, X, Telegram, Bluesky and Pinterest are in beta. This SDK has typed methods for Instagram and TikTok; call the beta platforms (and any route newer than your SDK version) with `hh.get()` and `hh.paginate()`, as shown in [Other platforms (beta)](#other-platforms-beta).
+
+- **Typed methods:** 54 routes (Instagram, TikTok, account and status), generated from the [OpenAPI spec](https://api.handlehaul.com/openapi.json), with full TypeScript types for parameters and responses.
 - **Zero dependencies:** uses the global `fetch`. Node 18+, Bun, Deno, Cloudflare Workers, Vercel Edge. ESM and CommonJS.
 - **Batteries included:** async iterators for cursor pagination, retries on `429`/`5xx` that respect `Retry-After`, timeouts, typed errors, and what each call cost in `meta`.
 - **A CLI in the same package:** `npx handlehaul tiktok profile nasa`.
@@ -21,7 +23,7 @@ npm install handlehaul
 # or: pnpm add handlehaul / yarn add handlehaul / bun add handlehaul
 ```
 
-Get an API key at [api.handlehaul.com/signup](https://api.handlehaul.com/signup) and set it as `HANDLEHAUL_API_KEY` on your server. Test keys (`kd_test_...`) return realistic sample data for free.
+Get an API key at [api.handlehaul.com/signup](https://api.handlehaul.com/signup) (email code or Google) and set it as `HANDLEHAUL_API_KEY` on your server. Sandbox keys (`hh_test_...`) return realistic sample data at no cost.
 
 ## Quickstart
 
@@ -106,6 +108,27 @@ const { data: users } = await hh.tiktok.search('space', { type: 'users', region:
 
 Every TikTok method accepts `raw: true` to get TikTok's own JSON in `data` instead of HandleHaul's fields (same price; `data` is then untyped).
 
+## Other platforms (beta)
+
+YouTube (8 endpoints), Reddit (5), X (3), Telegram (1), Bluesky (3) and Pinterest (2) are in beta. They use the same API key, the same `{ data, pagination, meta }` envelope and the same credits as Instagram and TikTok. Beta means the routes and fields are stable enough to build on, and fields may still be added. This SDK version has no typed methods for them: call them with `hh.get()` for one answer and `hh.paginate()` to walk a cursor. Both keep the SDK's auth, retries, timeouts and typed errors.
+
+```ts
+// One answer
+const { data: channel } = await hh.get<{ data: { title: string; counts: Record<string, number> } }>('/youtube/channels/@nasa');
+
+// Pages, walked lazily: stop iterating and no more (billed) calls are made
+for await (const page of hh.paginate('/youtube/search', { q: 'espresso', type: 'video' }, { maxPages: 2 })) {
+  console.log(page.data.length);
+}
+
+// Path segments that are links or contain "/" must be URL-encoded
+await hh.get(`/x/posts/${encodeURIComponent('https://x.com/nasa/status/1234567890')}`);
+await hh.get('/reddit/subreddits/python/posts', { sort: 'top', time: 'week', limit: 50 });
+await hh.get('/bluesky/users/nasa.bsky.social/posts');
+```
+
+Routes, parameters and fields per platform: [YouTube](https://api.handlehaul.com/docs/youtube-api), [Reddit](https://api.handlehaul.com/docs/reddit-api), [X](https://api.handlehaul.com/docs/x-api), [Telegram](https://api.handlehaul.com/docs/telegram-api), [Bluesky](https://api.handlehaul.com/docs/bluesky-api), [Pinterest](https://api.handlehaul.com/docs/pinterest-api). Four newer Instagram routes (`/instagram/users/{user}/following/search`, `/instagram/posts/{post}/likers/all`, `/instagram/search/posts`, `/instagram/oembed`) are not typed methods in this version yet either; `hh.get()` calls them the same way.
+
 ## Account and utilities
 
 ```ts
@@ -134,7 +157,7 @@ const first = await hh.instagram.posts('natgeo');
 if (first.pagination.has_more) await hh.instagram.posts('natgeo', { cursor: first.pagination.next_cursor! });
 ```
 
-Cursors are opaque and sealed: pass `pagination.next_cursor` back as-is, never build or edit one. For a route this SDK version does not know yet, `hh.get(path, query)` and `hh.paginate(path, query)` work on any `/v1` path.
+Cursors are opaque and sealed: pass `pagination.next_cursor` back as-is, never build or edit one. For a route this SDK version has no method for (the beta platforms, or a newer route), `hh.get(path, query)` and `hh.paginate(path, query)` work on any `/v1` path.
 
 ## Errors
 
@@ -192,7 +215,7 @@ await hh.tiktok.profile('nasa', { timeout: 10_000, maxRetries: 0, signal: AbortS
 
 ## Credits, cache and meta
 
-1 credit per successful call; a following page of about 200 accounts is 1 credit too. Cache hits, failed calls and `429`s are free. Every answer carries `meta`:
+1 credit per successful call on every platform; a following page of about 200 accounts is 1 credit too. Cache hits, failed calls and `429`s are free. Every answer carries `meta`:
 
 ```ts
 const { meta } = await hh.instagram.following('natgeo');
@@ -204,11 +227,13 @@ meta.order;             // "newest_first" | "unspecified" (follow lists)
 meta.request_id;        // quote it to support
 ```
 
-Pass `fresh: true` to skip the cache (billed as a live call). Prices: [api.handlehaul.com/pricing](https://api.handlehaul.com/pricing).
+Pass `fresh: true` to skip the cache (billed as a live call).
+
+Buy credits with a plan, or pay as you go from $20 at $2.50 per 1,000 calls with no plan needed ($2.00 per 1,000 for extra credits on a plan). Credits are kept until used. Prices: [handlehaul.com/pricing](https://handlehaul.com/pricing).
 
 ## Sandbox keys
 
-Keys that start with `kd_test_` return realistic, deterministic sample data in exactly the live schema, cost nothing and never fetch anything from Instagram or TikTok. Use them in development and CI. Special usernames test your error handling: `private_anything` (403), `ghost_anything` (404), `hidden_anything` (empty list with `meta.list_hidden: true`). Code written against a test key works unchanged with a `kd_live_` key.
+Keys that start with `hh_test_` return realistic, deterministic sample data in exactly the live schema, cost nothing and never fetch anything live. Use them in development and CI. Special usernames test your error handling: `private_anything` (403), `ghost_anything` (404), `hidden_anything` (empty list with `meta.list_hidden: true`). Code written against a test key works unchanged with an `hh_live_` key.
 
 ## Keep your key on the server
 
@@ -219,7 +244,7 @@ The API key is a secret that spends your credits. Call the API from your backend
 The package ships a `handlehaul` command. Every API route is a command, generated from the same route table as the SDK.
 
 ```bash
-export HANDLEHAUL_API_KEY=kd_test_...   # or pass --key
+export HANDLEHAUL_API_KEY=hh_test_...   # or pass --key
 
 npx handlehaul tiktok profile nasa
 npx handlehaul tiktok transcript https://www.tiktok.com/@nasa/video/7301234567890123456
@@ -235,7 +260,7 @@ handlehaul <platform> <command> [arg] [options]
 handlehaul account | status | resolve <url>
 ```
 
-- Platforms: `instagram` (alias `ig`) and `tiktok` (alias `tt`). Commands are the method names in kebab-case: `account-details`, `post-comments`, `search-users`, `transcript-by-url`, ...
+- Platforms: `instagram` (alias `ig`) and `tiktok` (alias `tt`). The beta platforms have no CLI commands in this version; use `hh.get()` or the REST API. Commands are the method names in kebab-case: `account-details`, `post-comments`, `search-users`, `transcript-by-url`, ...
 - Route options are flags: `--sort views`, `--strict-order`, `--by id`, `--type users`, `--region US`, `--lang en`, `--post <id>`, `--fresh`, `--raw`, `--cursor <c>`.
 - Lists: `--pages <n>` fetches n pages and merges them, `--all` follows the cursor to the end, `--limit <n>` stops after n items. Each page is one billed call.
 - Output: JSON on stdout (`--compact` for one line, `--data` for only `data`, `--jsonl` for one list item per line). Errors are JSON on stderr with exit code 1; usage errors exit with 2.
@@ -300,13 +325,13 @@ handlehaul account | status | resolve <url>
 | `resolve(url)` | `GET /v1/instagram/resolve` | `ResolveResult` (free) |
 | `account()` | `GET /v1/account` | `Account` (free) |
 | `status()` | `GET /v1/status` | service status (no key) |
-| `get(path, query)` / `paginate(path, query)` | any `GET /v1/...` | raw JSON / async iterator of pages |
+| `get(path, query)` / `paginate(path, query)` | any `GET /v1/...`, including the beta platforms | raw JSON / async iterator of pages |
 
 Every list method also has `.iterate()` and `.pages()`, and every data method accepts `fresh: true` plus the per-call options `signal`, `timeout`, `maxRetries` and `headers`. The route table itself is exported as `ROUTES` if you want to build your own tooling on it.
 
 ## MCP server for AI assistants
 
-Prefer asking in plain words? The hosted HandleHaul MCP server at `https://api.handlehaul.com/mcp` gives Claude, Cursor, VS Code Copilot, Codex and other assistants the same endpoints with the same key and price: [api.handlehaul.com/docs/mcp](https://api.handlehaul.com/docs/mcp).
+Prefer asking in plain words? The hosted HandleHaul MCP server at `https://api.handlehaul.com/mcp` gives Claude, Cursor, VS Code Copilot, Codex and other assistants the same endpoints, beta platforms included, with the same key and price: [api.handlehaul.com/docs/mcp](https://api.handlehaul.com/docs/mcp).
 
 ## Development
 
@@ -326,11 +351,12 @@ npm run spec:pull   # refresh spec/openapi.json from the live API and regenerate
 - Docs: [api.handlehaul.com/docs](https://api.handlehaul.com/docs) (add `.md` to any docs URL for Markdown)
 - API reference: [api.handlehaul.com/docs/reference](https://api.handlehaul.com/docs/reference)
 - OpenAPI 3.1 spec: [api.handlehaul.com/openapi.json](https://api.handlehaul.com/openapi.json)
+- Pricing: [handlehaul.com/pricing](https://handlehaul.com/pricing)
 - All docs for LLMs: [api.handlehaul.com/llms-full.txt](https://api.handlehaul.com/llms-full.txt)
 - Notes for coding agents: [AGENTS.md](AGENTS.md)
 - Support: [support@handlehaul.com](mailto:support@handlehaul.com)
 
-HandleHaul is not affiliated with Instagram, Meta or TikTok.
+HandleHaul is operated by Oxynlabs, LLC and is not affiliated with Instagram, Meta, TikTok, YouTube, Google, Reddit, X, Telegram, Bluesky or Pinterest.
 
 ## License
 

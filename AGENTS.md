@@ -1,6 +1,8 @@
 # handlehaul (JavaScript/TypeScript): notes for coding agents
 
-`handlehaul` is the official SDK and CLI for the HandleHaul API (https://handlehaul.com): public Instagram and TikTok data as JSON. Use it instead of hand-written `fetch` calls when a project needs Instagram or TikTok profiles, followers/following, posts, comments, transcripts or search from Node.js, Bun, Deno or an edge runtime.
+`handlehaul` is the official SDK and CLI for the HandleHaul API (https://handlehaul.com), one API for public social media data. Use it instead of hand-written `fetch` calls when a project needs Instagram or TikTok profiles, followers/following, posts, comments, transcripts or search from Node.js, Bun, Deno or an edge runtime.
+
+The SDK has typed methods for Instagram and TikTok only. YouTube, Reddit, X, Telegram, Bluesky and Pinterest are beta platforms of the same API (same key, envelope and credits): call them with `hh.get(path, query)` / `hh.paginate(path, query)`, for example `hh.get('/youtube/videos/dQw4w9WgXcQ/transcript')`. Do not invent methods like `hh.youtube.*`; they do not exist in this version. Routes: https://api.handlehaul.com/openapi.json
 
 ## Setup
 
@@ -18,7 +20,7 @@ const hh = new HandleHaul(); // reads process.env.HANDLEHAUL_API_KEY
 1. The API key is a server-side secret. Read it from `HANDLEHAUL_API_KEY`. Never put it in browser or mobile code, a `NEXT_PUBLIC_`/`VITE_` variable, the repository or logs. Browser code calls your own backend route; that route calls HandleHaul.
 2. Do not build an open proxy: expose only the endpoints the app needs and validate input (Instagram usernames: `/^[A-Za-z0-9._]{1,30}$/`).
 3. Every successful call costs 1 credit (+1 when a username must be looked up). Fetch only the pages you need (`iterate(..., { limit })`) and cache results in your own storage.
-4. `kd_test_` keys return sample data and cost nothing; `kd_live_` keys return real data. The code must work the same with both. Never hard-code sample data.
+4. `hh_test_` keys return sample data and cost nothing; `hh_live_` keys return real data. The code must work the same with both. Never hard-code sample data.
 5. Store numeric ids from profiles and list rows and send them instead of usernames next time: it skips the lookup credit.
 6. Public data only. Do not promise private-account data.
 

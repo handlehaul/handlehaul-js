@@ -341,7 +341,11 @@ describe('warnings', () => {
       expect(onWarning).toHaveBeenCalledOnce();
       expect(onWarning.mock.calls[0][0]).toMatch(/browser/);
       onWarning.mockClear();
+      new HandleHaul({ apiKey: 'hh_live_x', fetch: mockFetch(json({})).fetch, onWarning });
+      expect(onWarning).toHaveBeenCalledOnce();
+      onWarning.mockClear();
       new HandleHaul({ apiKey: 'kd_test_x', fetch: mockFetch(json({})).fetch, onWarning });
+      new HandleHaul({ apiKey: 'hh_test_x', fetch: mockFetch(json({})).fetch, onWarning });
       expect(onWarning).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
