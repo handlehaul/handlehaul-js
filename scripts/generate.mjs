@@ -49,6 +49,15 @@ const NAMES = {
   audio: ['instagram', 'audio'],
   audioReels: ['instagram', 'audioReels'],
   audioTrending: ['instagram', 'audioTrending'],
+  userFollowingSearch: ['instagram', 'searchFollowing'],
+  postLikersAll: ['instagram', 'postLikersAll'],
+  searchPosts: ['instagram', 'searchPosts'],
+  oembed: ['instagram', 'embed'],
+  userLongform: ['instagram', 'longform'],
+  postInsights: ['instagram', 'postInsights'],
+  addyoursTemplate: ['instagram', 'addYoursTemplate'],
+  addyoursParticipants: ['instagram', 'addYoursParticipants'],
+  addyoursStories: ['instagram', 'addYoursStories'],
   // TikTok
   tiktokUserProfile: ['tiktok', 'profile'],
   tiktokUserPosts: ['tiktok', 'posts'],
@@ -85,6 +94,11 @@ const OPTIONAL = new Set([
   'ResolveResult.shortcode',
   'ResolveResult.username',
   'ResolveResult.name',
+  'ListMeta.truncated',
+  'ListMeta.like_count',
+  'Story.add_yours',
+  'SuggestedUser.social_context',
+  'SuggestedUser.recent_posts',
 ]);
 // Fields the API sends that the spec does not list yet.
 const EXTRA = {
@@ -94,6 +108,11 @@ const EXTRA = {
 const INLINE_DATA_NAMES = { resolveUrl: 'ResolveResult' };
 // Response types the generator cannot read from the spec.
 const RESPONSE_OVERRIDE = { getStatus: '{ data: Status }' };
+// List rows the spec types more loosely than the API sends them.
+// related(): rows are SuggestedUser (a User, plus recent_posts and social_context when with_posts is true).
+const ITEM_OVERRIDE = { userRelated: 'SuggestedUser' };
+// Comma-separated query options that also take an array.
+const ARRAY_OPTIONS = new Set(['user_ids']);
 // Methods with a hand-written type (see the bottom of resources.ts).
 const METHOD_TYPE_OVERRIDE = { tiktokSearch: 'TikTokSearchMethod' };
 
@@ -174,9 +193,10 @@ const objectType = (schema, indent, path) => `{\n${objectBody(schema, indent, pa
 function emitSchema(name, schema) {
   const tsName = RENAME[name] ?? name;
   let out = jsdoc(schema.description);
-  // allOf [ $ref, { object } ] -> interface X extends Ref { ... }
-  if (schema.allOf && schema.allOf.length === 2 && schema.allOf[0].$ref && schema.allOf[1].properties) {
-    return `${out}export interface ${tsName} extends ${refName(schema.allOf[0].$ref)} {\n${objectBody(schema.allOf[1], '', name, EXTRA[name])}}\n`;
+  // allOf [ $ref, { object }, ...] -> interface X extends Ref { ... }
+  if (schema.allOf && schema.allOf.length >= 2 && schema.allOf[0].$ref && schema.allOf.slice(1).every((s) => s.properties)) {
+    const body = schema.allOf.slice(1).map((s, i, a) => objectBody(s, '', name, i === a.length - 1 ? EXTRA[name] : [])).join('');
+    return `${out}export interface ${tsName} extends ${refName(schema.allOf[0].$ref)} {\n${body}}\n`;
   }
   if ((schema.type === 'object' || !schema.type) && schema.properties) {
     return `${out}export interface ${tsName} {\n${objectBody(schema, '', name, EXTRA[name])}}\n`;
@@ -219,7 +239,7 @@ for (const [path, item] of Object.entries(spec.paths)) {
     let item;
     let response;
     if (paginated) {
-      item = tsType(dataSchema.items, '', id);
+      item = ITEM_OVERRIDE[id] ?? tsType(dataSchema.items, '', id);
       response = `Page<${item}>`;
     } else if (RESPONSE_OVERRIDE[id]) {
       response = RESPONSE_OVERRIDE[id];
@@ -344,7 +364,7 @@ for (const r of routes) {
       continue;
     }
     body += jsdoc(p.description, '  ');
-    body += `  ${p.js}${p.required ? '' : '?'}: ${paramTsType(p)};\n`;
+    body += `  ${p.js}${p.required ? '' : '?'}: ${paramTsType(p)}${ARRAY_OPTIONS.has(p.name) ? ' | string[]' : ''};\n`;
   }
   ifaces.push(
     `${jsdoc(`Options for \`${r.group === 'root' ? '' : `${r.group}.`}${r.name}()\` (GET /v1${r.path}).`)}export interface ${ifaceName} extends ${extendsList.join(', ')} {${body ? `\n${body}` : ''}}\n`,
@@ -358,7 +378,13 @@ for (const r of routes) {
   const pathExpr = '`' + r.path.replace(/\{(\w+)\}/g, (_, n) => `\${enc(${camel(n)})}`) + '`';
   const queryEntries = r.params
     .filter((p) => p.in === 'query')
-    .map((p) => (p.name === r.key ? `${p.name}: ${keyValue}` : `${p.name}: o.${p.js}`));
+    .map((p) =>
+      p.name === r.key
+        ? `${p.name}: ${keyValue}`
+        : ARRAY_OPTIONS.has(p.name)
+          ? `${p.name}: Array.isArray(o.${p.js}) ? o.${p.js}.join(',') : o.${p.js}`
+          : `${p.name}: o.${p.js}`,
+    );
   const queryObj = queryEntries.length ? `{ ${queryEntries.join(', ')} }` : '{}';
 
   const doc = [

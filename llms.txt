@@ -1,8 +1,8 @@
 # handlehaul (npm)
 
-> Official JavaScript/TypeScript SDK and CLI for the HandleHaul API: public Instagram and TikTok data as JSON. Profiles, newest-first followers and following, posts, reels, stories, comments, likers, hashtags, places, audio, TikTok transcripts and search. All 54 API routes, zero dependencies, Node 18+, Bun, Deno, edge runtimes.
+> Official JavaScript/TypeScript SDK and CLI for the HandleHaul API: public Instagram and TikTok data as JSON. Profiles, newest-first followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search. All 63 API routes, zero dependencies, Node 18+, Bun, Deno, edge runtimes.
 
-Install: `npm install handlehaul`. Auth: API key in the `HANDLEHAUL_API_KEY` environment variable (server-side only). `kd_test_` keys return sample data and cost nothing.
+Install: `npm install handlehaul`. Auth: API key in the `HANDLEHAUL_API_KEY` environment variable (server-side only). `hh_test_` keys return sample data and cost nothing.
 
 ```ts
 import { HandleHaul } from 'handlehaul';
@@ -11,6 +11,8 @@ const { data } = await hh.instagram.following('natgeo'); // data[0] = most recen
 const { data: tiktok } = await hh.tiktok.profile('nasa');
 for await (const u of hh.instagram.followers.iterate('natgeo', { limit: 100 })) console.log(u.username);
 ```
+
+New in 0.2.0: `hh.instagram.searchFollowing(user, { q })`, `postLikersAll(post)` (up to about 100 likers in one call; `meta.truncated` says when it is partial), `searchPosts(q)`, `embed(url)`, `longform(user)`, `postInsights(post)`, `addYoursTemplate(template)`, `addYoursParticipants(template)`, `addYoursStories(template, { userIds })`, and `related(user, { withPosts: true })`.
 
 CLI: `npx handlehaul tiktok profile nasa`, `npx handlehaul tiktok transcript <url>`, `npx handlehaul instagram followers natgeo --pages 3`.
 
@@ -22,7 +24,7 @@ CLI: `npx handlehaul tiktok profile nasa`, `npx handlehaul tiktok transcript <ur
 - [API reference](https://api.handlehaul.com/docs/reference)
 - [OpenAPI 3.1](https://api.handlehaul.com/openapi.json)
 - [All API docs as one file](https://api.handlehaul.com/llms-full.txt)
-- [Pricing](https://api.handlehaul.com/pricing): 1 credit per successful call; failed calls, cache hits and 429s are free
+- [Pricing](https://api.handlehaul.com/pricing): 1 credit per successful call (+1 when a username must be looked up on a user list); failed calls, cache hits and 429s are free
 - [MCP server](https://api.handlehaul.com/docs/mcp)
 
 ## Examples

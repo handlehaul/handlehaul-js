@@ -4,7 +4,7 @@
 
 ```bash
 npm install handlehaul
-echo 'HANDLEHAUL_API_KEY=kd_test_...' >> .env.local
+echo 'HANDLEHAUL_API_KEY=hh_test_...' >> .env.local
 ```
 
 Then fetch `/api/recent-follows/natgeo` from your page. The key never reaches the browser:

@@ -13,7 +13,7 @@ const specOps = Object.entries(spec.paths as Record<string, Record<string, { ope
 
 describe('route table', () => {
   it('covers every operation in the OpenAPI spec', () => {
-    expect(specOps.length).toBe(54);
+    expect(specOps.length).toBe(63);
     expect(ROUTES.length).toBe(specOps.length);
     for (const op of specOps) {
       const r = ROUTES.find((x) => x.operationId === op.id);
@@ -43,7 +43,12 @@ describe('route table', () => {
       }
       // Required non-key options (e.g. `post` on comment replies) get a dummy value.
       const opts: Record<string, string> = {};
-      for (const p of r.params) if (p.required && p.name !== r.key) opts[p.js] = 'p1';
+      const wire: string[] = [];
+      for (const p of r.params)
+        if (p.required && p.name !== r.key) {
+          opts[p.js] = 'p1';
+          wire.push(p.name);
+        }
       const args = r.key ? ['k1', opts] : [opts];
       await fn.apply(target, args);
       const call = m.calls.at(-1)!;
@@ -51,9 +56,9 @@ describe('route table', () => {
       const expectedPath = '/v1' + r.path.replace(/\{\w+\}/, 'k1');
       expect(call.url.pathname, r.operationId).toBe(expectedPath);
       if (keyParam?.in === 'query') expect(call.url.searchParams.get(keyParam.name)).toBe('k1');
-      for (const name of Object.keys(opts)) expect(call.url.searchParams.get(name)).toBe('p1');
+      for (const name of wire) expect(call.url.searchParams.get(name), `${r.operationId} ${name}`).toBe('p1');
       expect((call.init.headers as Record<string, string>)['X-Api-Key'], r.operationId).toBe(r.auth ? 'kd_test_x' : undefined);
     }
-    expect(m.calls).toHaveLength(54);
+    expect(m.calls).toHaveLength(63);
   });
 });

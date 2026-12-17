@@ -222,6 +222,12 @@ export interface Story {
   video_url: string | null;
   duration_seconds: number | null;
   owner: User | null;
+  /** Only on a story with an Add Yours sticker: template_id opens /add-yours/{template}. */
+  add_yours?: {
+    template_id: string;
+    text: string;
+    participant_count: number | null;
+  };
 }
 
 export interface Highlight {
@@ -292,7 +298,7 @@ export interface Meta {
   credits_remaining: number;
   /** Present when part of credits_charged paid for looking up a username. Send the numeric id to skip it. */
   lookup_credits?: number;
-  /** Present on kd_test_ keys: sample data. */
+  /** Present on hh_test_ keys: sample data. */
   sandbox?: boolean;
   /** Present when the integration does something unsafe, e.g. a live key sent from a browser. Read it. */
   warning?: string;
@@ -303,10 +309,15 @@ export interface ListMeta extends Meta {
   order?: 'newest_first' | 'unspecified';
   /** The profile hides this list; the page is empty, the list is not. */
   list_hidden?: boolean;
+  /** likers/all only: true when Instagram returned part of the likers, false when the list is complete, null when the post hides its like count. */
+  truncated?: boolean | null;
+  /** likers/all only: the post's like count (null when hidden). */
+  like_count?: number | null;
 }
 
 export interface Account {
-  plan: 'payg' | 'starter' | 'growth' | 'scale';
+  /** "payg" without a plan, otherwise the monthly plan: starter (27,000 credits a month), growth (135,000 credits a month), pro (330,000 credits a month). credits.plan_allowance = plan credits left, rollover included; plan credits are spent before prepaid credits. */
+  plan: 'payg' | 'starter' | 'growth' | 'pro';
   credits: {
     total: number;
     plan_allowance: number;
@@ -337,6 +348,67 @@ export interface ErrorBody {
     docs?: string;
     details?: Record<string, unknown>;
   };
+}
+
+/** A long-form "Features" episode (media_type is always "video"). */
+export interface Longform extends Media {
+  /** Episode title. */
+  title: string;
+}
+
+export interface PostInsights {
+  id: string;
+  shortcode: string;
+  media_type: ('photo' | 'video' | 'carousel' | null) | null;
+  created_at: string | null;
+  counts: {
+    likes: number | null;
+    comments: number | null;
+  };
+  /** True when the post has run as a boosted ad. */
+  boosted: boolean;
+}
+
+export interface SuggestedUser extends User {
+  /** Why Instagram suggests it, e.g. "Popular". */
+  social_context?: string | null;
+  recent_posts?: Array<{
+    id: string;
+    shortcode: string;
+    url: string;
+    thumbnail_url: string;
+  }>;
+}
+
+export interface AddYoursTemplate {
+  id: string;
+  /** The prompt text (can be empty). */
+  text: string;
+  created_at: string | null;
+  /** Who started the template. */
+  author: User | null;
+}
+
+export interface Embed {
+  /** "post" for a post or reel URL, "share_link" for an instagram.com/s/ link. */
+  type: 'post' | 'share_link';
+  media_id: string | null;
+  shortcode: string | null;
+  url: string | null;
+  title: string;
+  author: {
+    id: string | null;
+    username: string;
+    url: string;
+  };
+  /** Set when a share link points at a story highlight. */
+  highlight_id: string | null;
+  thumbnail_url: string;
+  thumbnail_width: number | null;
+  thumbnail_height: number | null;
+  width: number | null;
+  /** Instagram's own embed markup (a blockquote plus instagram.com/embed.js). */
+  html: string;
 }
 
 export interface ResolveResult {

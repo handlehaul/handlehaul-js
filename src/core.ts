@@ -12,7 +12,7 @@ export const DEFAULT_BASE_URL = 'https://api.handlehaul.com/v1';
 
 export interface HandleHaulOptions {
   /**
-   * Your API key (`kd_live_...`, or `kd_test_...` for free sample data).
+   * Your API key (`hh_live_...`, or `hh_test_...` for free sample data).
    * Defaults to `process.env.HANDLEHAUL_API_KEY` (or `HANDLEHAUL_KEY`).
    */
   apiKey?: string;
@@ -143,7 +143,7 @@ export class HandleHaulCore {
     this.fetchImpl = f;
     this.defaultHeaders = options.defaultHeaders ?? {};
     this.onWarning = options.onWarning ?? ((m) => console.warn(`[handlehaul] ${m}`));
-    if (this.apiKey?.startsWith('kd_live_') && isBrowser()) {
+    if (/^(hh|kd)_live_/.test(this.apiKey ?? '') && isBrowser()) {
       this.warnOnce(
         'A live HandleHaul API key is being used in a browser. Anyone who opens this page can copy it and spend your credits. ' +
           'Call the API from your server and keep the key in an environment variable: https://api.handlehaul.com/docs/build-with-ai',

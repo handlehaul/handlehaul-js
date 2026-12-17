@@ -2,7 +2,7 @@
 import { HandleHaulCore, enc } from '../core.js';
 import type { IterateOptions, KeylessListMethod, ListMethod, RequestOptions } from '../core.js';
 import type { HandleHaulResponse, Page, Status, TikTokSearchResultFor, TikTokSearchType } from '../types.js';
-import type { Account, AccountDetails, Audio, Comment, FollowItem, Hashtag, Highlight, Media, MediaStats, Place, Post, Profile, ResolveResult, Story, TikTokComment, TikTokHashtag, TikTokMusic, TikTokPlaylist, TikTokPost, TikTokProfile, TikTokSearchResult, TikTokTranscript, TikTokUser, User } from './types.js';
+import type { Account, AccountDetails, AddYoursTemplate, Audio, Comment, Embed, FollowItem, Hashtag, Highlight, Longform, Media, MediaStats, Place, Post, PostInsights, Profile, ResolveResult, Story, SuggestedUser, TikTokComment, TikTokHashtag, TikTokMusic, TikTokPlaylist, TikTokPost, TikTokProfile, TikTokSearchResult, TikTokTranscript, TikTokUser, User } from './types.js';
 
 export interface FreshOption {
   /** true skips the cache (billed as a live call). */
@@ -33,7 +33,7 @@ export interface InstagramProfileParams extends RequestOptions, FreshOption {
 export interface InstagramFollowersParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
-  /** true: answer order_unavailable (free) instead of a list that is not newest first. */
+  /** Optional. true = always ask for newest-first order, even when it is slow to get (followers can take ~10 s). Never causes an error: check meta.order on each page. */
   strictOrder?: boolean;
 }
 
@@ -41,7 +41,7 @@ export interface InstagramFollowersParams extends RequestOptions, CursorOption, 
 export interface InstagramFollowingParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
-  /** true: answer order_unavailable (free) instead of a list that is not newest first. */
+  /** Optional. true = always ask for newest-first order, even when it is slow to get (followers can take ~10 s). Never causes an error: check meta.order on each page. */
   strictOrder?: boolean;
 }
 
@@ -94,6 +94,8 @@ export interface InstagramAccountDetailsParams extends RequestOptions, FreshOpti
 
 /** Options for `instagram.related()` (GET /v1/instagram/users/{user}/related). */
 export interface InstagramRelatedParams extends RequestOptions, CursorOption, FreshOption {
+  /** true returns up to 30 accounts, each with recent_posts (id, shortcode, thumbnail) and social_context. Same price. */
+  withPosts?: boolean;
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
 }
@@ -106,8 +108,8 @@ export interface InstagramPostParams extends RequestOptions, FreshOption {}
 
 /** Options for `instagram.postComments()` (GET /v1/instagram/posts/{post}/comments). */
 export interface InstagramPostCommentsParams extends RequestOptions, CursorOption, FreshOption {
-  /** Order: top or newest (default top). */
-  sort?: 'top' | 'newest';
+  /** Order: top or newest or verified (default top). */
+  sort?: 'top' | 'newest' | 'verified';
 }
 
 /** Options for `instagram.postLikers()` (GET /v1/instagram/posts/{post}/likers). */
@@ -167,6 +169,44 @@ export interface InstagramAudioParams extends RequestOptions, FreshOption {}
 
 /** Options for `instagram.audioReels()` (GET /v1/instagram/audio/{audio}/reels). */
 export interface InstagramAudioReelsParams extends RequestOptions, CursorOption, FreshOption {}
+
+/** Options for `instagram.searchFollowing()` (GET /v1/instagram/users/{user}/following/search). */
+export interface InstagramSearchFollowingParams extends RequestOptions, CursorOption, FreshOption {
+  /** What to search for (1 to 64 characters). */
+  q: string;
+  /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
+  by?: 'username' | 'id';
+}
+
+/** Options for `instagram.postLikersAll()` (GET /v1/instagram/posts/{post}/likers/all). */
+export interface InstagramPostLikersAllParams extends RequestOptions, CursorOption, FreshOption {}
+
+/** Options for `instagram.searchPosts()` (GET /v1/instagram/search/posts). */
+export interface InstagramSearchPostsParams extends RequestOptions, CursorOption, FreshOption {}
+
+/** Options for `instagram.embed()` (GET /v1/instagram/oembed). */
+export interface InstagramEmbedParams extends RequestOptions, FreshOption {}
+
+/** Options for `instagram.longform()` (GET /v1/instagram/users/{user}/longform). */
+export interface InstagramLongformParams extends RequestOptions, CursorOption, FreshOption {
+  /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
+  by?: 'username' | 'id';
+}
+
+/** Options for `instagram.postInsights()` (GET /v1/instagram/posts/{post}/insights). */
+export interface InstagramPostInsightsParams extends RequestOptions, FreshOption {}
+
+/** Options for `instagram.addYoursTemplate()` (GET /v1/instagram/add-yours/{template}). */
+export interface InstagramAddYoursTemplateParams extends RequestOptions, FreshOption {}
+
+/** Options for `instagram.addYoursParticipants()` (GET /v1/instagram/add-yours/{template}/participants). */
+export interface InstagramAddYoursParticipantsParams extends RequestOptions, CursorOption, FreshOption {}
+
+/** Options for `instagram.addYoursStories()` (GET /v1/instagram/add-yours/{template}/stories). */
+export interface InstagramAddYoursStoriesParams extends RequestOptions, CursorOption, FreshOption {
+  /** 1 to 20 numeric user ids, comma-separated (from the participants list). */
+  userIds: string | string[];
+}
 
 /** Options for `tiktok.profile()` (GET /v1/tiktok/users/{user}). */
 export interface TikTokProfileParams extends RequestOptions, FreshOption, RawOption {}
@@ -295,7 +335,7 @@ export class Instagram {
    *
    * `GET /v1/instagram/users/{user}`
    *
-   * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits).
+   * @param user Numeric user id or Instagram username. All digits = an id; write "@12345" for an all-digit username. No lookup credit here: naming the account by username never costs extra on the profile endpoint.
    */
   profile(user: string, o: InstagramProfileParams = {}): Promise<HandleHaulResponse<Profile>> {
     return this.core.get(`/instagram/users/${enc(user)}`, { by: o.by, fresh: o.fresh }, o);
@@ -307,7 +347,7 @@ export class Instagram {
    *
    * `GET /v1/instagram/users/{user}/followers`
    *
-   * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits).
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
@@ -315,11 +355,11 @@ export class Instagram {
 
   /**
    * Following, newest first.
-   * Up to about 200 accounts a page, newest first. 1 credit a page (free from cache).
+   * Up to about 200 accounts a page, newest first when available (see meta.order). 1 credit a page (free from cache).
    *
    * `GET /v1/instagram/users/{user}/following`
    *
-   * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits).
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
@@ -331,7 +371,7 @@ export class Instagram {
    *
    * `GET /v1/instagram/users/{user}/posts`
    *
-   * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits).
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
@@ -353,7 +393,7 @@ export class Instagram {
    *
    * `GET /v1/instagram/users/{user}/reels` · https://api.handlehaul.com/docs/instagram-reels-api
    *
-   * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
@@ -365,7 +405,7 @@ export class Instagram {
    *
    * `GET /v1/instagram/users/{user}/tagged` · https://api.handlehaul.com/docs/instagram-tagged-posts-api
    *
-   * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
@@ -377,7 +417,7 @@ export class Instagram {
    *
    * `GET /v1/instagram/users/{user}/reposts` · https://api.handlehaul.com/docs/instagram-tagged-posts-api
    *
-   * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
@@ -389,7 +429,7 @@ export class Instagram {
    *
    * `GET /v1/instagram/users/{user}/stories` · https://api.handlehaul.com/docs/instagram-stories-api
    *
-   * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
@@ -401,7 +441,7 @@ export class Instagram {
    *
    * `GET /v1/instagram/users/{user}/highlights` · https://api.handlehaul.com/docs/instagram-highlights-api
    *
-   * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
@@ -413,7 +453,7 @@ export class Instagram {
    *
    * `GET /v1/instagram/users/{user}/account-details` · https://api.handlehaul.com/docs/instagram-account-details-api
    *
-   * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
    */
   accountDetails(user: string, o: InstagramAccountDetailsParams = {}): Promise<HandleHaulResponse<AccountDetails>> {
     return this.core.get(`/instagram/users/${enc(user)}/account-details`, { by: o.by, fresh: o.fresh }, o);
@@ -425,11 +465,11 @@ export class Instagram {
    *
    * `GET /v1/instagram/users/{user}/related` · https://api.handlehaul.com/docs/instagram-similar-accounts-api
    *
-   * @param user Numeric user id (cheapest) or Instagram username. All digits = an id; write "@12345" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits).
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
    *
    * Returns one page. `.iterate()` walks every item, `.pages()` every page.
    */
-  readonly related: ListMethod<User, InstagramRelatedParams>;
+  readonly related: ListMethod<SuggestedUser, InstagramRelatedParams>;
 
   /**
    * Like, comment and view counts for up to 20 posts in one call.
@@ -643,6 +683,114 @@ export class Instagram {
    */
   readonly audioReels: ListMethod<Media, InstagramAudioReelsParams>;
 
+  /**
+   * Search inside the accounts a user follows (does A follow B?).
+   * 1 credit a page. Page size the matches Instagram returns, usually one page.
+   *
+   * `GET /v1/instagram/users/{user}/following/search` · https://api.handlehaul.com/docs/instagram-following-api
+   *
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
+   *
+   * Returns one page. `.iterate()` walks every item, `.pages()` every page.
+   */
+  readonly searchFollowing: ListMethod<User, InstagramSearchFollowingParams>;
+
+  /**
+   * Accounts that liked a post, in one call (Instagram returns up to about 100 to 200).
+   * 1 credit a page. Page size one page, up to about 100 to 200 (meta.truncated says when it is partial).
+   *
+   * `GET /v1/instagram/posts/{post}/likers/all` · https://api.handlehaul.com/docs/instagram-likers-api
+   *
+   * @param post Post shortcode, numeric post id, or an instagram.com/p|reel URL (URL-encoded).
+   *
+   * Returns one page. `.iterate()` walks every item, `.pages()` every page.
+   */
+  readonly postLikersAll: ListMethod<User, InstagramPostLikersAllParams>;
+
+  /**
+   * Posts and reels for a keyword (Instagram top search results).
+   * 1 credit a page. Page size about 10.
+   *
+   * `GET /v1/instagram/search/posts` · https://api.handlehaul.com/docs/instagram-post-search-api
+   *
+   * @param q What to search for (1 to 64 characters).
+   *
+   * Returns one page. `.iterate()` walks every item, `.pages()` every page.
+   */
+  readonly searchPosts: ListMethod<Media, InstagramSearchPostsParams>;
+
+  /**
+   * Embed data for a post or reel URL (oEmbed), or what an instagram.com/s/ share link points to.
+   * 1 credit.
+   *
+   * `GET /v1/instagram/oembed` · https://api.handlehaul.com/docs/instagram-oembed-api
+   *
+   * @param url An instagram.com post, reel or tv URL, or an instagram.com/s/ share link (URL-encoded).
+   */
+  embed(url: string, o: InstagramEmbedParams = {}): Promise<HandleHaulResponse<Embed>> {
+    return this.core.get(`/instagram/oembed`, { url: url, fresh: o.fresh }, o);
+  }
+
+  /**
+   * Long-form videos of an account (the profile's Features episodes).
+   * 1 credit a page.
+   *
+   * `GET /v1/instagram/users/{user}/longform` · https://api.handlehaul.com/docs/instagram-longform-api
+   *
+   * @param user Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write "@12345" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does.
+   *
+   * Returns one page. `.iterate()` walks every item, `.pages()` every page.
+   */
+  readonly longform: ListMethod<Longform, InstagramLongformParams>;
+
+  /**
+   * Public insights for a post: likes, comments, type, creation time and whether it ran as a boosted ad.
+   * 1 credit.
+   *
+   * `GET /v1/instagram/posts/{post}/insights` · https://api.handlehaul.com/docs/instagram-post-api
+   *
+   * @param post Post shortcode, numeric post id, or an instagram.com/p|reel URL (URL-encoded).
+   */
+  postInsights(post: string, o: InstagramPostInsightsParams = {}): Promise<HandleHaulResponse<PostInsights>> {
+    return this.core.get(`/instagram/posts/${enc(post)}/insights`, { fresh: o.fresh }, o);
+  }
+
+  /**
+   * An Add Yours template: who started it, its text and when.
+   * 1 credit.
+   *
+   * `GET /v1/instagram/add-yours/{template}` · https://api.handlehaul.com/docs/instagram-add-yours-api
+   *
+   * @param template Numeric Add Yours template id (add_yours.template_id on a story).
+   */
+  addYoursTemplate(template: string, o: InstagramAddYoursTemplateParams = {}): Promise<HandleHaulResponse<AddYoursTemplate>> {
+    return this.core.get(`/instagram/add-yours/${enc(template)}`, { fresh: o.fresh }, o);
+  }
+
+  /**
+   * Accounts whose live story uses an Add Yours template.
+   * 1 credit a page.
+   *
+   * `GET /v1/instagram/add-yours/{template}/participants` · https://api.handlehaul.com/docs/instagram-add-yours-api
+   *
+   * @param template Numeric Add Yours template id (add_yours.template_id on a story).
+   *
+   * Returns one page. `.iterate()` walks every item, `.pages()` every page.
+   */
+  readonly addYoursParticipants: ListMethod<User, InstagramAddYoursParticipantsParams>;
+
+  /**
+   * The Add Yours stories of up to 20 participants, in one call.
+   * 1 credit a page. Page size one page, up to 20 stories.
+   *
+   * `GET /v1/instagram/add-yours/{template}/stories` · https://api.handlehaul.com/docs/instagram-add-yours-api
+   *
+   * @param template Numeric Add Yours template id (add_yours.template_id on a story).
+   *
+   * Returns one page. `.iterate()` walks every item, `.pages()` every page.
+   */
+  readonly addYoursStories: ListMethod<Story, InstagramAddYoursStoriesParams>;
+
   constructor(core: HandleHaulCore) {
     this.core = core;
     this.followers = core._list<FollowItem, InstagramFollowersParams>((user) => `/instagram/users/${enc(user)}/followers`, (_user, o) => ({ by: o.by, cursor: o.cursor, strict_order: o.strictOrder, fresh: o.fresh }));
@@ -654,7 +802,7 @@ export class Instagram {
     this.reposts = core._list<Media, InstagramRepostsParams>((user) => `/instagram/users/${enc(user)}/reposts`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
     this.stories = core._list<Story, InstagramStoriesParams>((user) => `/instagram/users/${enc(user)}/stories`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
     this.highlights = core._list<Highlight, InstagramHighlightsParams>((user) => `/instagram/users/${enc(user)}/highlights`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
-    this.related = core._list<User, InstagramRelatedParams>((user) => `/instagram/users/${enc(user)}/related`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
+    this.related = core._list<SuggestedUser, InstagramRelatedParams>((user) => `/instagram/users/${enc(user)}/related`, (_user, o) => ({ with_posts: o.withPosts, by: o.by, cursor: o.cursor, fresh: o.fresh }));
     this.postComments = core._list<Comment, InstagramPostCommentsParams>((post) => `/instagram/posts/${enc(post)}/comments`, (_post, o) => ({ sort: o.sort, cursor: o.cursor, fresh: o.fresh }));
     this.postLikers = core._list<User, InstagramPostLikersParams>((post) => `/instagram/posts/${enc(post)}/likers`, (_post, o) => ({ cursor: o.cursor, fresh: o.fresh }));
     this.commentReplies = core._list<Comment, InstagramCommentRepliesParams>((comment) => `/instagram/comments/${enc(comment)}/replies`, (_comment, o) => ({ post: o.post, cursor: o.cursor, fresh: o.fresh }));
@@ -667,6 +815,12 @@ export class Instagram {
     this.placePosts = core._list<Media, InstagramPlacePostsParams>((place) => `/instagram/places/${enc(place)}/posts`, (_place, o) => ({ sort: o.sort, cursor: o.cursor, fresh: o.fresh }));
     this.audioTrending = core._keylessList<Audio, InstagramAudioTrendingParams>(`/instagram/audio/trending`, (o) => ({ cursor: o.cursor, fresh: o.fresh }));
     this.audioReels = core._list<Media, InstagramAudioReelsParams>((audio) => `/instagram/audio/${enc(audio)}/reels`, (_audio, o) => ({ cursor: o.cursor, fresh: o.fresh }));
+    this.searchFollowing = core._list<User, InstagramSearchFollowingParams>((user) => `/instagram/users/${enc(user)}/following/search`, (_user, o) => ({ q: o.q, by: o.by, cursor: o.cursor, fresh: o.fresh }));
+    this.postLikersAll = core._list<User, InstagramPostLikersAllParams>((post) => `/instagram/posts/${enc(post)}/likers/all`, (_post, o) => ({ cursor: o.cursor, fresh: o.fresh }));
+    this.searchPosts = core._list<Media, InstagramSearchPostsParams>(() => `/instagram/search/posts`, (q, o) => ({ q: q, cursor: o.cursor, fresh: o.fresh }));
+    this.longform = core._list<Longform, InstagramLongformParams>((user) => `/instagram/users/${enc(user)}/longform`, (_user, o) => ({ by: o.by, cursor: o.cursor, fresh: o.fresh }));
+    this.addYoursParticipants = core._list<User, InstagramAddYoursParticipantsParams>((template) => `/instagram/add-yours/${enc(template)}/participants`, (_template, o) => ({ cursor: o.cursor, fresh: o.fresh }));
+    this.addYoursStories = core._list<Story, InstagramAddYoursStoriesParams>((template) => `/instagram/add-yours/${enc(template)}/stories`, (_template, o) => ({ user_ids: Array.isArray(o.userIds) ? o.userIds.join(',') : o.userIds, cursor: o.cursor, fresh: o.fresh }));
   }
 }
 
@@ -938,7 +1092,7 @@ export class HandleHaulRoot extends HandleHaulCore {
   }
 
   /**
-   * Your balance and limits (free).
+   * Your plan, balance and limits (free).
    *
    * `GET /v1/account`
    */

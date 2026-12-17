@@ -37,7 +37,7 @@ export interface RouteDef {
   params: readonly RouteParam[];
 }
 
-/** Every route of the HandleHaul API v1 (54 GET routes). */
+/** Every route of the HandleHaul API v1 (63 GET routes). */
 export const ROUTES: readonly RouteDef[] = [
   {
     "operationId": "getProfileByUsername",
@@ -123,7 +123,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "path",
         "type": "string",
         "required": true,
-        "description": "Numeric user id (cheapest) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits)."
+        "description": "Numeric user id or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. No lookup credit here: naming the account by username never costs extra on the profile endpoint."
       },
       {
         "name": "by",
@@ -167,7 +167,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "path",
         "type": "string",
         "required": true,
-        "description": "Numeric user id (cheapest) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits)."
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
       },
       {
         "name": "by",
@@ -195,7 +195,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true: answer order_unavailable (free) instead of a list that is not newest first."
+        "description": "Optional. true = always ask for newest-first order, even when it is slow to get (followers can take ~10 s). Never causes an error: check meta.order on each page."
       },
       {
         "name": "fresh",
@@ -214,7 +214,7 @@ export const ROUTES: readonly RouteDef[] = [
     "command": "following",
     "path": "/instagram/users/{user}/following",
     "summary": "Following, newest first",
-    "description": "Up to about 200 accounts a page, newest first. 1 credit a page (free from cache).",
+    "description": "Up to about 200 accounts a page, newest first when available (see meta.order). 1 credit a page (free from cache).",
     "tag": "Users",
     "auth": true,
     "list": true,
@@ -227,7 +227,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "path",
         "type": "string",
         "required": true,
-        "description": "Numeric user id (cheapest) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits)."
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
       },
       {
         "name": "by",
@@ -255,7 +255,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true: answer order_unavailable (free) instead of a list that is not newest first."
+        "description": "Optional. true = always ask for newest-first order, even when it is slow to get (followers can take ~10 s). Never causes an error: check meta.order on each page."
       },
       {
         "name": "fresh",
@@ -287,7 +287,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "path",
         "type": "string",
         "required": true,
-        "description": "Numeric user id (cheapest) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list and user endpoints, a username we have to look up costs 1 extra credit (meta.lookup_credits)."
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
       },
       {
         "name": "by",
@@ -380,7 +380,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "path",
         "type": "string",
         "required": true,
-        "description": "Numeric user id (cheapest) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits)."
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
       },
       {
         "name": "sort",
@@ -445,7 +445,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "path",
         "type": "string",
         "required": true,
-        "description": "Numeric user id (cheapest) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits)."
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
       },
       {
         "name": "by",
@@ -498,7 +498,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "path",
         "type": "string",
         "required": true,
-        "description": "Numeric user id (cheapest) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits)."
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
       },
       {
         "name": "by",
@@ -551,7 +551,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "path",
         "type": "string",
         "required": true,
-        "description": "Numeric user id (cheapest) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits)."
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
       },
       {
         "name": "by",
@@ -604,7 +604,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "path",
         "type": "string",
         "required": true,
-        "description": "Numeric user id (cheapest) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits)."
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
       },
       {
         "name": "by",
@@ -657,7 +657,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "path",
         "type": "string",
         "required": true,
-        "description": "Numeric user id (cheapest) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits)."
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
       },
       {
         "name": "by",
@@ -702,7 +702,15 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "path",
         "type": "string",
         "required": true,
-        "description": "Numeric user id (cheapest) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. A username we have to look up costs 1 extra credit (meta.lookup_credits)."
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
+      },
+      {
+        "name": "with_posts",
+        "js": "withPosts",
+        "in": "query",
+        "type": "boolean",
+        "required": false,
+        "description": "true returns up to 30 accounts, each with recent_posts (id, shortcode, thumbnail) and social_context. Same price."
       },
       {
         "name": "by",
@@ -831,9 +839,10 @@ export const ROUTES: readonly RouteDef[] = [
         "required": false,
         "enum": [
           "top",
-          "newest"
+          "newest",
+          "verified"
         ],
-        "description": "Order: top or newest (default top)."
+        "description": "Order: top or newest or verified (default top)."
       },
       {
         "name": "cursor",
@@ -1443,6 +1452,391 @@ export const ROUTES: readonly RouteDef[] = [
         "type": "string",
         "required": true,
         "description": "Numeric audio id."
+      },
+      {
+        "name": "cursor",
+        "js": "cursor",
+        "in": "query",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page (opaque, sealed)."
+      },
+      {
+        "name": "fresh",
+        "js": "fresh",
+        "in": "query",
+        "type": "boolean",
+        "required": false,
+        "description": "true skips the cache (full price)."
+      }
+    ]
+  },
+  {
+    "operationId": "userFollowingSearch",
+    "group": "instagram",
+    "name": "searchFollowing",
+    "command": "search-following",
+    "path": "/instagram/users/{user}/following/search",
+    "summary": "Search inside the accounts a user follows (does A follow B?)",
+    "description": "1 credit a page. Page size the matches Instagram returns, usually one page.",
+    "docs": "https://api.handlehaul.com/docs/instagram-following-api",
+    "tag": "Users",
+    "auth": true,
+    "list": true,
+    "paginated": true,
+    "key": "user",
+    "params": [
+      {
+        "name": "user",
+        "js": "user",
+        "in": "path",
+        "type": "string",
+        "required": true,
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
+      },
+      {
+        "name": "q",
+        "js": "q",
+        "in": "query",
+        "type": "string",
+        "required": true,
+        "description": "What to search for (1 to 64 characters)."
+      },
+      {
+        "name": "by",
+        "js": "by",
+        "in": "query",
+        "type": "string",
+        "required": false,
+        "enum": [
+          "username",
+          "id"
+        ],
+        "description": "Optional: says whether user is a username or an id, instead of guessing from the digits."
+      },
+      {
+        "name": "cursor",
+        "js": "cursor",
+        "in": "query",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page (opaque, sealed)."
+      },
+      {
+        "name": "fresh",
+        "js": "fresh",
+        "in": "query",
+        "type": "boolean",
+        "required": false,
+        "description": "true skips the cache (full price)."
+      }
+    ]
+  },
+  {
+    "operationId": "postLikersAll",
+    "group": "instagram",
+    "name": "postLikersAll",
+    "command": "post-likers-all",
+    "path": "/instagram/posts/{post}/likers/all",
+    "summary": "Accounts that liked a post, in one call (Instagram returns up to about 100 to 200)",
+    "description": "1 credit a page. Page size one page, up to about 100 to 200 (meta.truncated says when it is partial).",
+    "docs": "https://api.handlehaul.com/docs/instagram-likers-api",
+    "tag": "Posts",
+    "auth": true,
+    "list": true,
+    "paginated": true,
+    "key": "post",
+    "params": [
+      {
+        "name": "post",
+        "js": "post",
+        "in": "path",
+        "type": "string",
+        "required": true,
+        "description": "Post shortcode, numeric post id, or an instagram.com/p|reel URL (URL-encoded)."
+      },
+      {
+        "name": "cursor",
+        "js": "cursor",
+        "in": "query",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page (opaque, sealed)."
+      },
+      {
+        "name": "fresh",
+        "js": "fresh",
+        "in": "query",
+        "type": "boolean",
+        "required": false,
+        "description": "true skips the cache (full price)."
+      }
+    ]
+  },
+  {
+    "operationId": "searchPosts",
+    "group": "instagram",
+    "name": "searchPosts",
+    "command": "search-posts",
+    "path": "/instagram/search/posts",
+    "summary": "Posts and reels for a keyword (Instagram top search results)",
+    "description": "1 credit a page. Page size about 10.",
+    "docs": "https://api.handlehaul.com/docs/instagram-post-search-api",
+    "tag": "Search",
+    "auth": true,
+    "list": true,
+    "paginated": true,
+    "key": "q",
+    "params": [
+      {
+        "name": "q",
+        "js": "q",
+        "in": "query",
+        "type": "string",
+        "required": true,
+        "description": "What to search for (1 to 64 characters)."
+      },
+      {
+        "name": "cursor",
+        "js": "cursor",
+        "in": "query",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page (opaque, sealed)."
+      },
+      {
+        "name": "fresh",
+        "js": "fresh",
+        "in": "query",
+        "type": "boolean",
+        "required": false,
+        "description": "true skips the cache (full price)."
+      }
+    ]
+  },
+  {
+    "operationId": "oembed",
+    "group": "instagram",
+    "name": "embed",
+    "command": "embed",
+    "path": "/instagram/oembed",
+    "summary": "Embed data for a post or reel URL (oEmbed), or what an instagram.com/s/ share link points to",
+    "description": "1 credit.",
+    "docs": "https://api.handlehaul.com/docs/instagram-oembed-api",
+    "tag": "Posts",
+    "auth": true,
+    "list": false,
+    "paginated": false,
+    "key": "url",
+    "params": [
+      {
+        "name": "url",
+        "js": "url",
+        "in": "query",
+        "type": "string",
+        "required": true,
+        "description": "An instagram.com post, reel or tv URL, or an instagram.com/s/ share link (URL-encoded)."
+      },
+      {
+        "name": "fresh",
+        "js": "fresh",
+        "in": "query",
+        "type": "boolean",
+        "required": false,
+        "description": "true skips the cache (full price)."
+      }
+    ]
+  },
+  {
+    "operationId": "userLongform",
+    "group": "instagram",
+    "name": "longform",
+    "command": "longform",
+    "path": "/instagram/users/{user}/longform",
+    "summary": "Long-form videos of an account (the profile's Features episodes)",
+    "description": "1 credit a page.",
+    "docs": "https://api.handlehaul.com/docs/instagram-longform-api",
+    "tag": "Users",
+    "auth": true,
+    "list": true,
+    "paginated": true,
+    "key": "user",
+    "params": [
+      {
+        "name": "user",
+        "js": "user",
+        "in": "path",
+        "type": "string",
+        "required": true,
+        "description": "Numeric user id (skips the lookup credit) or Instagram username. All digits = an id; write \"@12345\" for an all-digit username. On list endpoints (followers, following, posts, reels, tagged, reposts, stories, highlights, account-details, related, search, longform), a username we have not looked up in the last 7 days costs 1 extra credit (meta.lookup_credits); a numeric id never does."
+      },
+      {
+        "name": "by",
+        "js": "by",
+        "in": "query",
+        "type": "string",
+        "required": false,
+        "enum": [
+          "username",
+          "id"
+        ],
+        "description": "Optional: says whether user is a username or an id, instead of guessing from the digits."
+      },
+      {
+        "name": "cursor",
+        "js": "cursor",
+        "in": "query",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page (opaque, sealed)."
+      },
+      {
+        "name": "fresh",
+        "js": "fresh",
+        "in": "query",
+        "type": "boolean",
+        "required": false,
+        "description": "true skips the cache (full price)."
+      }
+    ]
+  },
+  {
+    "operationId": "postInsights",
+    "group": "instagram",
+    "name": "postInsights",
+    "command": "post-insights",
+    "path": "/instagram/posts/{post}/insights",
+    "summary": "Public insights for a post: likes, comments, type, creation time and whether it ran as a boosted ad",
+    "description": "1 credit.",
+    "docs": "https://api.handlehaul.com/docs/instagram-post-api",
+    "tag": "Posts",
+    "auth": true,
+    "list": false,
+    "paginated": false,
+    "key": "post",
+    "params": [
+      {
+        "name": "post",
+        "js": "post",
+        "in": "path",
+        "type": "string",
+        "required": true,
+        "description": "Post shortcode, numeric post id, or an instagram.com/p|reel URL (URL-encoded)."
+      },
+      {
+        "name": "fresh",
+        "js": "fresh",
+        "in": "query",
+        "type": "boolean",
+        "required": false,
+        "description": "true skips the cache (full price)."
+      }
+    ]
+  },
+  {
+    "operationId": "addyoursTemplate",
+    "group": "instagram",
+    "name": "addYoursTemplate",
+    "command": "add-yours-template",
+    "path": "/instagram/add-yours/{template}",
+    "summary": "An Add Yours template: who started it, its text and when",
+    "description": "1 credit.",
+    "docs": "https://api.handlehaul.com/docs/instagram-add-yours-api",
+    "tag": "Stories",
+    "auth": true,
+    "list": false,
+    "paginated": false,
+    "key": "template",
+    "params": [
+      {
+        "name": "template",
+        "js": "template",
+        "in": "path",
+        "type": "string",
+        "required": true,
+        "description": "Numeric Add Yours template id (add_yours.template_id on a story)."
+      },
+      {
+        "name": "fresh",
+        "js": "fresh",
+        "in": "query",
+        "type": "boolean",
+        "required": false,
+        "description": "true skips the cache (full price)."
+      }
+    ]
+  },
+  {
+    "operationId": "addyoursParticipants",
+    "group": "instagram",
+    "name": "addYoursParticipants",
+    "command": "add-yours-participants",
+    "path": "/instagram/add-yours/{template}/participants",
+    "summary": "Accounts whose live story uses an Add Yours template",
+    "description": "1 credit a page.",
+    "docs": "https://api.handlehaul.com/docs/instagram-add-yours-api",
+    "tag": "Stories",
+    "auth": true,
+    "list": true,
+    "paginated": true,
+    "key": "template",
+    "params": [
+      {
+        "name": "template",
+        "js": "template",
+        "in": "path",
+        "type": "string",
+        "required": true,
+        "description": "Numeric Add Yours template id (add_yours.template_id on a story)."
+      },
+      {
+        "name": "cursor",
+        "js": "cursor",
+        "in": "query",
+        "type": "string",
+        "required": false,
+        "description": "next_cursor from the previous page (opaque, sealed)."
+      },
+      {
+        "name": "fresh",
+        "js": "fresh",
+        "in": "query",
+        "type": "boolean",
+        "required": false,
+        "description": "true skips the cache (full price)."
+      }
+    ]
+  },
+  {
+    "operationId": "addyoursStories",
+    "group": "instagram",
+    "name": "addYoursStories",
+    "command": "add-yours-stories",
+    "path": "/instagram/add-yours/{template}/stories",
+    "summary": "The Add Yours stories of up to 20 participants, in one call",
+    "description": "1 credit a page. Page size one page, up to 20 stories.",
+    "docs": "https://api.handlehaul.com/docs/instagram-add-yours-api",
+    "tag": "Stories",
+    "auth": true,
+    "list": true,
+    "paginated": true,
+    "key": "template",
+    "params": [
+      {
+        "name": "template",
+        "js": "template",
+        "in": "path",
+        "type": "string",
+        "required": true,
+        "description": "Numeric Add Yours template id (add_yours.template_id on a story)."
+      },
+      {
+        "name": "user_ids",
+        "js": "userIds",
+        "in": "query",
+        "type": "string",
+        "required": true,
+        "description": "1 to 20 numeric user ids, comma-separated (from the participants list)."
       },
       {
         "name": "cursor",
@@ -2419,7 +2813,7 @@ export const ROUTES: readonly RouteDef[] = [
     "name": "account",
     "command": "account",
     "path": "/account",
-    "summary": "Your balance and limits (free)",
+    "summary": "Your plan, balance and limits (free)",
     "description": "",
     "tag": "Account",
     "auth": true,

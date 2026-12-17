@@ -1,7 +1,7 @@
 /**
  * Who did @user recently follow on Instagram?
  *
- *   HANDLEHAUL_API_KEY=kd_test_... npx tsx examples/instagram-recent-follows.ts natgeo
+ *   HANDLEHAUL_API_KEY=hh_test_... npx tsx examples/instagram-recent-follows.ts natgeo
  *
  * The following list comes back in Instagram's real newest-first order:
  * position 1 is the account they followed most recently.
