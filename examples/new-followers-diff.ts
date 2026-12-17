@@ -1,7 +1,7 @@
 /**
  * New Instagram followers since the last run.
  *
- *   HANDLEHAUL_API_KEY=kd_test_... npx tsx examples/new-followers-diff.ts natgeo
+ *   HANDLEHAUL_API_KEY=hh_test_... npx tsx examples/new-followers-diff.ts natgeo
  *
  * Instagram does not share follow dates, so we save the newest followers to a
  * file and compare on the next run (run it on a schedule, e.g. hourly).

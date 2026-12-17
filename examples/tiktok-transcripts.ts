@@ -1,7 +1,7 @@
 /**
  * Transcripts of a TikTok account's latest videos.
  *
- *   HANDLEHAUL_API_KEY=kd_test_... npx tsx examples/tiktok-transcripts.ts nasa 3
+ *   HANDLEHAUL_API_KEY=hh_test_... npx tsx examples/tiktok-transcripts.ts nasa 3
  *
  * One call for the posts page, then one call per transcript. Videos without
  * captions answer `available: false`.

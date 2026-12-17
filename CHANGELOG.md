@@ -2,10 +2,25 @@
 
 All notable changes to this package are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.2.0 (2026-12-17)
 
+Nine new Instagram methods; the client now covers all 63 Instagram, TikTok and account routes of the HandleHaul API v1 (41 Instagram, 19 TikTok, 3 account and utility).
+
+- `instagram.searchFollowing(user, { q })`: search inside the accounts a user follows (does A follow B?).
+- `instagram.postLikersAll(post)`: a post's likers in one call. Instagram returns at most about 100 (up to about 200 on some posts), so this is not every liker: `meta.truncated` is true when the list is partial, false when it is complete, null when the post hides its like count, and `meta.like_count` is the post's count.
+- `instagram.searchPosts(q)`: posts and reels for a keyword.
+- `instagram.embed(url)`: oEmbed data for a post or reel URL, or what an instagram.com/s/ share link points to.
+- `instagram.longform(user)`: an account's long-form videos (the profile's Features episodes), typed `Longform`.
+- `instagram.postInsights(post)`: likes, comments, type, creation time and whether the post ran as a boosted ad, typed `PostInsights`.
+- `instagram.addYoursTemplate(template)`, `instagram.addYoursParticipants(template)` and `instagram.addYoursStories(template, { userIds })` (1 to 20 ids, a string or an array) for Add Yours stickers. Stories carry `add_yours.template_id` when they have one.
+- `instagram.related(user, { withPosts: true })`: up to 30 similar accounts, each with `recent_posts` and `social_context` (same price). Rows are typed `SuggestedUser`.
+- `instagram.postComments(post, { sort: 'verified' })`.
+- `strictOrder: true` on followers and following no longer answers `order_unavailable`: it asks for newest-first order even when that is slow. Check `meta.order`.
+- `Account.plan` is `payg`, `starter`, `growth` or `pro`.
+- The beta platforms (YouTube, Reddit, X, Telegram, Bluesky, Pinterest) have no typed methods yet: reach them with `hh.get()` / `hh.paginate()`. The generator skips their routes and schemas, so pulling a newer spec does not break.
 - The live-key-in-a-browser warning now also fires for `hh_live_` keys (HandleHaul's key prefix); older `kd_live_` keys still trigger it.
 - README, AGENTS.md and llms.txt: the API now covers 8 platforms. Instagram and TikTok keep their typed methods; YouTube, Reddit, X, Telegram, Bluesky and Pinterest (beta) are called with `hh.get()` / `hh.paginate()`. Sandbox keys are `hh_test_`, and pricing points to handlehaul.com/pricing.
+- Every successful call costs 1 credit (+1 when a username must be looked up on a user list); `hh_test_` keys return sample data for free; private accounts answer `403 private_account` (free).
 
 ## 0.1.1 (2026-12-02)
 

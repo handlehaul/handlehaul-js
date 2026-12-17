@@ -1,6 +1,6 @@
 {
   "name": "handlehaul",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Official JavaScript/TypeScript SDK and CLI for the HandleHaul API, one API for public social media data. Typed Instagram and TikTok methods (profiles, newest-first followers and following, posts, reels, stories, comments, TikTok transcripts, search); YouTube, Reddit, X, Telegram, Bluesky and Pinterest (beta) through hh.get().",
   "keywords": [
     "handlehaul",

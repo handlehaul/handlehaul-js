@@ -6,15 +6,15 @@
 [![CI](https://github.com/handlehaul/handlehaul-js/actions/workflows/ci.yml/badge.svg)](https://github.com/handlehaul/handlehaul-js/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0A0A0A.svg)](LICENSE)
 
-The official JavaScript/TypeScript SDK and CLI for the [HandleHaul API](https://handlehaul.com), one API for public social media data. Give it a handle and it returns clean JSON: Instagram and TikTok profiles, newest-first followers and following, posts, reels, stories, comments, likers, hashtags, places, audio, TikTok transcripts and search.
+The official JavaScript/TypeScript SDK and CLI for the [HandleHaul API](https://handlehaul.com), one API for public social media data. Give it a handle and it returns clean JSON: Instagram and TikTok profiles, newest-first followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search.
 
-The API covers 8 platforms with 77 endpoints. Instagram (36) and TikTok (19) are generally available; YouTube, Reddit, X, Telegram, Bluesky and Pinterest are in beta. This SDK has typed methods for Instagram and TikTok; call the beta platforms (and any route newer than your SDK version) with `hh.get()` and `hh.paginate()`, as shown in [Other platforms (beta)](#other-platforms-beta).
+The API covers 8 platforms with 82 endpoints. Instagram (41) and TikTok (19) are generally available; YouTube, Reddit, X, Telegram, Bluesky and Pinterest are in beta. This SDK has typed methods for Instagram and TikTok; call the beta platforms (and any route newer than your SDK version) with `hh.get()` and `hh.paginate()`, as shown in [Other platforms (beta)](#other-platforms-beta).
 
-- **Typed methods:** 54 routes (Instagram, TikTok, account and status), generated from the [OpenAPI spec](https://api.handlehaul.com/openapi.json), with full TypeScript types for parameters and responses.
+- **Typed methods:** 63 routes (Instagram, TikTok, account and status), generated from the [OpenAPI spec](https://api.handlehaul.com/openapi.json), with full TypeScript types for parameters and responses.
 - **Zero dependencies:** uses the global `fetch`. Node 18+, Bun, Deno, Cloudflare Workers, Vercel Edge. ESM and CommonJS.
 - **Batteries included:** async iterators for cursor pagination, retries on `429`/`5xx` that respect `Retry-After`, timeouts, typed errors, and what each call cost in `meta`.
 - **A CLI in the same package:** `npx handlehaul tiktok profile nasa`.
-- **Public data only.** Private accounts answer `private_account`, and that call is free.
+- **Public data only.** Private accounts answer `403 private_account`, and that call is free.
 
 ## Install
 
@@ -60,6 +60,7 @@ await hh.instagram.accountDetails(profile.id);                          // joine
 const { data: followers, meta } = await hh.instagram.followers('natgeo'); // 25 a page
 const { data: following } = await hh.instagram.following('natgeo');       // about 200 a page
 console.log(meta.order); // "newest_first"
+await hh.instagram.searchFollowing('natgeo', { q: 'nasa' });             // does @natgeo follow @nasa?
 
 // Content
 await hh.instagram.posts('natgeo');
@@ -67,21 +68,33 @@ await hh.instagram.reels('natgeo', { sort: 'views' });
 await hh.instagram.stories('natgeo');
 await hh.instagram.highlights('natgeo');
 await hh.instagram.tagged('natgeo');
+await hh.instagram.longform('natgeo');                                   // long-form "Features" episodes
 
 // Posts, comments and likers (shortcode, id or instagram.com URL)
 await hh.instagram.post('https://www.instagram.com/p/C0abc123/');
 await hh.instagram.postStats(['C0abc123', 'C0def456']);                 // up to 20 posts in one call
-await hh.instagram.postComments('C0abc123', { sort: 'newest' });
+await hh.instagram.postInsights('C0abc123');                             // likes, comments, created_at, boosted
+await hh.instagram.postComments('C0abc123', { sort: 'newest' });         // or 'top', 'verified'
 await hh.instagram.commentReplies('17890000000000000', { post: 'C0abc123' });
+const likers = await hh.instagram.postLikersAll('C0abc123');             // up to about 100 likers in one call
+console.log(likers.meta.truncated, likers.meta.like_count);              // true = partial, false = complete, null = likes hidden
+await hh.instagram.embed('https://www.instagram.com/reel/C0abc123/');    // oEmbed data, or where an instagram.com/s/ link points
+
+// Add Yours stickers (template_id comes from story.add_yours)
+await hh.instagram.addYoursTemplate('18012345678901234');
+const { data: joined } = await hh.instagram.addYoursParticipants('18012345678901234');
+await hh.instagram.addYoursStories('18012345678901234', { userIds: joined.slice(0, 20).map((u) => u.id) });
 
 // Discovery
 await hh.instagram.searchUsers('coffee');
+await hh.instagram.searchPosts('latte art');
+await hh.instagram.related('natgeo', { withPosts: true });              // similar accounts, each with recent_posts
 await hh.instagram.hashtagPosts('travel');
 await hh.instagram.searchPlaces({ lat: 48.8584, lng: 2.2945 });
 await hh.instagram.audioTrending();
 ```
 
-Instagram shares no follow dates with anyone. To know *when* a follow happened, save the first page on a schedule and compare: see [`examples/new-followers-diff.ts`](examples/new-followers-diff.ts). A row missing from one call is not an unfollow (a page can come back one row short); confirm over several calls. Want only newest-first answers? Pass `strictOrder: true` and a rare call that cannot deliver that order answers `503 order_unavailable` (free) instead.
+Instagram shares no follow dates with anyone. To know *when* a follow happened, save the first page on a schedule and compare: see [`examples/new-followers-diff.ts`](examples/new-followers-diff.ts). A row missing from one call is not an unfollow (a page can come back one row short); confirm over several calls. Want newest-first order on every call? Pass `strictOrder: true`: the API keeps asking for that order even when it is slow to get (followers can take about 10 seconds). It never causes an error, so still check `meta.order` on each page.
 
 ## TikTok
 
@@ -127,7 +140,7 @@ await hh.get('/reddit/subreddits/python/posts', { sort: 'top', time: 'week', lim
 await hh.get('/bluesky/users/nasa.bsky.social/posts');
 ```
 
-Routes, parameters and fields per platform: [YouTube](https://api.handlehaul.com/docs/youtube-api), [Reddit](https://api.handlehaul.com/docs/reddit-api), [X](https://api.handlehaul.com/docs/x-api), [Telegram](https://api.handlehaul.com/docs/telegram-api), [Bluesky](https://api.handlehaul.com/docs/bluesky-api), [Pinterest](https://api.handlehaul.com/docs/pinterest-api). Four newer Instagram routes (`/instagram/users/{user}/following/search`, `/instagram/posts/{post}/likers/all`, `/instagram/search/posts`, `/instagram/oembed`) are not typed methods in this version yet either; `hh.get()` calls them the same way.
+Routes, parameters and fields per platform: [YouTube](https://api.handlehaul.com/docs/youtube-api), [Reddit](https://api.handlehaul.com/docs/reddit-api), [X](https://api.handlehaul.com/docs/x-api), [Telegram](https://api.handlehaul.com/docs/telegram-api), [Bluesky](https://api.handlehaul.com/docs/bluesky-api), [Pinterest](https://api.handlehaul.com/docs/pinterest-api).
 
 ## Account and utilities
 
@@ -215,7 +228,7 @@ await hh.tiktok.profile('nasa', { timeout: 10_000, maxRetries: 0, signal: AbortS
 
 ## Credits, cache and meta
 
-1 credit per successful call on every platform; a following page of about 200 accounts is 1 credit too. Cache hits, failed calls and `429`s are free. Every answer carries `meta`:
+1 credit per successful call on every platform (plus 1 when a username has to be looked up on a user list); a following page of about 200 accounts is 1 credit too. Cache hits, failed calls and `429`s are free. Every answer carries `meta`:
 
 ```ts
 const { meta } = await hh.instagram.following('natgeo');
@@ -224,6 +237,7 @@ meta.credits_remaining; // your balance
 meta.cached;            // true = served from cache, not billed
 meta.lookup_credits;    // present when a credit paid for looking up a username
 meta.order;             // "newest_first" | "unspecified" (follow lists)
+// postLikersAll() only: meta.truncated (true = partial, false = complete, null = the post hides its like count) and meta.like_count
 meta.request_id;        // quote it to support
 ```
 
@@ -283,15 +297,21 @@ handlehaul account | status | resolve <url>
 | `instagram.stories(user)` | `GET /v1/instagram/users/{user}/stories` | page of `Story` |
 | `instagram.highlights(user)` | `GET /v1/instagram/users/{user}/highlights` | page of `Highlight` |
 | `instagram.accountDetails(user)` | `GET /v1/instagram/users/{user}/account-details` | `AccountDetails` |
-| `instagram.related(user)` | `GET /v1/instagram/users/{user}/related` | page of `User` |
+| `instagram.searchFollowing(user, { q, by? })` | `GET /v1/instagram/users/{user}/following/search` | page of `User` (accounts `user` follows that match `q`) |
+| `instagram.longform(user, { by? })` | `GET /v1/instagram/users/{user}/longform` | page of `Longform` |
+| `instagram.related(user, { withPosts? })` | `GET /v1/instagram/users/{user}/related` | page of `SuggestedUser` (`recent_posts` and `social_context` with `withPosts: true`) |
 | `instagram.searchUsers(q)` | `GET /v1/instagram/search/users` | page of `User` |
 | `instagram.searchHashtags(q)` | `GET /v1/instagram/search/hashtags` | page of `Hashtag` |
 | `instagram.searchPlaces({ q?, lat?, lng? })` | `GET /v1/instagram/search/places` | page of `Place` |
 | `instagram.searchAudio(q)` | `GET /v1/instagram/search/audio` | page of `Audio` |
+| `instagram.searchPosts(q)` | `GET /v1/instagram/search/posts` | page of `Media` |
 | `instagram.post(post)` | `GET /v1/instagram/posts/{post}` | `Media` |
 | `instagram.postStats(ids)` | `GET /v1/instagram/posts/stats` | `MediaStats[]` (1 to 20 posts) |
-| `instagram.postComments(post, { sort? })` | `GET /v1/instagram/posts/{post}/comments` | page of `Comment` |
+| `instagram.postInsights(post)` | `GET /v1/instagram/posts/{post}/insights` | `PostInsights` |
+| `instagram.postComments(post, { sort? })` | `GET /v1/instagram/posts/{post}/comments` | page of `Comment` (`sort`: `top`, `newest`, `verified`) |
 | `instagram.postLikers(post)` | `GET /v1/instagram/posts/{post}/likers` | page of `User` |
+| `instagram.postLikersAll(post)` | `GET /v1/instagram/posts/{post}/likers/all` | one page of `User` (up to about 100 to 200; `meta.truncated`, `meta.like_count`) |
+| `instagram.embed(url)` | `GET /v1/instagram/oembed` | `Embed` |
 | `instagram.commentReplies(comment, { post })` | `GET /v1/instagram/comments/{comment}/replies` | page of `Comment` |
 | `instagram.commentLikers(comment)` | `GET /v1/instagram/comments/{comment}/likers` | page of `User` |
 | `instagram.story(story)` | `GET /v1/instagram/stories/{story}` | `Story` |
@@ -303,6 +323,9 @@ handlehaul account | status | resolve <url>
 | `instagram.audio(audio)` | `GET /v1/instagram/audio/{audio}` | `Audio` |
 | `instagram.audioReels(audio)` | `GET /v1/instagram/audio/{audio}/reels` | page of `Media` |
 | `instagram.audioTrending()` | `GET /v1/instagram/audio/trending` | page of `Audio` |
+| `instagram.addYoursTemplate(template)` | `GET /v1/instagram/add-yours/{template}` | `AddYoursTemplate` |
+| `instagram.addYoursParticipants(template)` | `GET /v1/instagram/add-yours/{template}/participants` | page of `User` |
+| `instagram.addYoursStories(template, { userIds })` | `GET /v1/instagram/add-yours/{template}/stories` | page of `Story` (1 to 20 user ids) |
 | `tiktok.profile(user)` | `GET /v1/tiktok/users/{user}` | `TikTokProfile` |
 | `tiktok.posts(user)` | `GET /v1/tiktok/users/{user}/posts` | page of `TikTokPost`, newest first |
 | `tiktok.reposts(user)` | `GET /v1/tiktok/users/{user}/reposts` | page of `TikTokPost` |

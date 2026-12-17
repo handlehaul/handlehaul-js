@@ -14,8 +14,8 @@ import {
   RateLimitError,
   ServerError,
 } from '../src/index.js';
-import type { FollowItem, Page, TikTokMusic, TikTokPost, TikTokProfile, TikTokUser } from '../src/index.js';
-import { errorBody, headersOf, json, meta, mockFetch, page } from './helpers.js';
+import type { AddYoursTemplate, FollowItem, Longform, Page, PostInsights, SuggestedUser, TikTokMusic, TikTokPost, TikTokProfile, TikTokUser } from '../src/index.js';
+import { errorBody, headersOf, json, meta, mockFetch, page, row } from './helpers.js';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -102,6 +102,48 @@ describe('requests', () => {
     ]);
   });
 
+  it('maps the Instagram search, likers, embed, long-form, insights and Add Yours methods', async () => {
+    const m = mockFetch(listOk);
+    const ig = new HandleHaul({ apiKey: 'hh_test_x', fetch: m.fetch }).instagram;
+    await ig.searchFollowing('natgeo', { q: 'nasa' });
+    await ig.postLikersAll('C0abc123');
+    await ig.searchPosts('coffee');
+    await ig.embed('https://www.instagram.com/p/C0abc123/');
+    await ig.longform('787132', { by: 'id' });
+    await ig.postInsights('C0abc123', { fresh: true });
+    await ig.addYoursTemplate('18000000000000000');
+    await ig.addYoursParticipants('18000000000000000', { cursor: 'c2' });
+    await ig.addYoursStories('18000000000000000', { userIds: '1,2' });
+    await ig.addYoursStories('18000000000000000', { userIds: ['3', '4'] });
+    await ig.related('natgeo', { withPosts: true });
+    await ig.postComments('C0abc123', { sort: 'verified' });
+
+    expect(m.calls.map((c) => c.url.pathname + c.url.search)).toEqual([
+      '/v1/instagram/users/natgeo/following/search?q=nasa',
+      '/v1/instagram/posts/C0abc123/likers/all',
+      '/v1/instagram/search/posts?q=coffee',
+      '/v1/instagram/oembed?url=https%3A%2F%2Fwww.instagram.com%2Fp%2FC0abc123%2F',
+      '/v1/instagram/users/787132/longform?by=id',
+      '/v1/instagram/posts/C0abc123/insights?fresh=true',
+      '/v1/instagram/add-yours/18000000000000000',
+      '/v1/instagram/add-yours/18000000000000000/participants?cursor=c2',
+      '/v1/instagram/add-yours/18000000000000000/stories?user_ids=1%2C2',
+      '/v1/instagram/add-yours/18000000000000000/stories?user_ids=3%2C4',
+      '/v1/instagram/users/natgeo/related?with_posts=true',
+      '/v1/instagram/posts/C0abc123/comments?sort=verified',
+    ]);
+  });
+
+  it('likers/all meta carries truncated and like_count', async () => {
+    const m = mockFetch(
+      json({ data: [row(1)], pagination: { next_cursor: null, has_more: false }, meta: meta({ truncated: true, like_count: 5321 }) }),
+    );
+    const page = await new HandleHaul({ apiKey: 'hh_test_x', fetch: m.fetch }).instagram.postLikersAll('C0abc123');
+    expect(page.meta.truncated).toBe(true);
+    expect(page.meta.like_count).toBe(5321);
+    expect(page.data[0].username).toBe('user_1');
+  });
+
   it('maps TikTok methods to paths and query strings', async () => {
     const m = mockFetch(listOk);
     const tt = new HandleHaul({ apiKey: 'kd_test_x', fetch: m.fetch }).tiktok;
@@ -152,6 +194,11 @@ describe('types', () => {
     expectTypeOf((await hh.tiktok.search('x', { type: 'users' })).data).toEqualTypeOf<TikTokUser[]>();
     expectTypeOf((await hh.tiktok.search('x', { type: 'music' })).data).toEqualTypeOf<TikTokMusic[]>();
     expectTypeOf((await hh.tiktok.search('x')).data).toEqualTypeOf<TikTokPost[]>();
+    expectTypeOf(await hh.instagram.related('natgeo', { withPosts: true })).toEqualTypeOf<Page<SuggestedUser>>();
+    expectTypeOf(await hh.instagram.longform('natgeo')).toEqualTypeOf<Page<Longform>>();
+    expectTypeOf((await hh.instagram.postInsights('C0abc123')).data).toEqualTypeOf<PostInsights>();
+    expectTypeOf((await hh.instagram.addYoursTemplate('1')).data).toEqualTypeOf<AddYoursTemplate>();
+    expectTypeOf((await hh.instagram.postLikersAll('C0abc123')).meta.truncated).toEqualTypeOf<boolean | null | undefined>();
     if (m.calls.length < 0) {
       // @ts-expect-error `post` is required for comment replies
       await hh.instagram.commentReplies('111');

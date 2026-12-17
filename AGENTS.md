@@ -40,6 +40,19 @@ for await (const u of hh.instagram.followers.iterate('natgeo', { limit: 100 })) 
 await hh.instagram.profile('natgeo');
 await hh.instagram.posts('natgeo');
 await hh.instagram.reels('natgeo', { sort: 'views' });
+await hh.instagram.longform('natgeo');                     // long-form "Features" episodes
+
+// Does @natgeo follow @nasa? (search inside a following list)
+await hh.instagram.searchFollowing('natgeo', { q: 'nasa' });
+
+// A post: insights, likers in one call, embed data
+await hh.instagram.postInsights('C0abc123');
+const likers = await hh.instagram.postLikersAll('C0abc123'); // check likers.meta.truncated
+await hh.instagram.embed('https://www.instagram.com/p/C0abc123/');
+
+// Add Yours stickers: template_id comes from a story's add_yours field
+await hh.instagram.addYoursParticipants('18012345678901234');
+await hh.instagram.addYoursStories('18012345678901234', { userIds: ['1', '2'] }); // 1 to 20 ids
 
 // TikTok profile, videos, transcript, search
 await hh.tiktok.profile('nasa');
@@ -67,4 +80,6 @@ Catch `HandleHaulError` (or a subclass) and branch on `err.code`:
 - Instagram follow lists are newest first (`meta.order === 'newest_first'`). Instagram shares no follow dates: to date follows, snapshot and compare.
 - A row missing from one call is not an unfollow; confirm over several calls.
 - Every answer has `meta.credits_charged` and `meta.credits_remaining`.
+- `postLikersAll()` returns what Instagram gives in one call: at most about 100 likers (up to about 200 on some posts), not every liker. `meta.truncated` is true when the list is partial, false when complete, null when the post hides its like count; `meta.like_count` is the post's count.
+- Private accounts answer `403 private_account`, and that call is free.
 - Docs: https://api.handlehaul.com/docs · OpenAPI: https://api.handlehaul.com/openapi.json · All docs for LLMs: https://api.handlehaul.com/llms-full.txt · MCP: https://api.handlehaul.com/docs/mcp
