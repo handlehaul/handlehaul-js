@@ -8,7 +8,7 @@
 
 The official JavaScript/TypeScript SDK and CLI for the [HandleHaul API](https://handlehaul.com), one API for public social media data. Give it a handle and it returns clean JSON: Instagram and TikTok profiles, newest-first followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search.
 
-The API covers 8 platforms with 82 endpoints. Instagram (41) and TikTok (19) are generally available; YouTube, Reddit, X, Telegram, Bluesky and Pinterest are in beta. This SDK has typed methods for Instagram and TikTok; call the beta platforms (and any route newer than your SDK version) with `hh.get()` and `hh.paginate()`, as shown in [Other platforms (beta)](#other-platforms-beta).
+The API covers 14 platforms with 95 endpoints. Instagram (41) and TikTok (19) are generally available; YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree are in beta. This SDK has typed methods for Instagram and TikTok; call the beta platforms (and any route newer than your SDK version) with `hh.get()` and `hh.paginate()`, as shown in [Other platforms (beta)](#other-platforms-beta).
 
 - **Typed methods:** 63 routes (Instagram, TikTok, account and status), generated from the [OpenAPI spec](https://api.handlehaul.com/openapi.json), with full TypeScript types for parameters and responses.
 - **Zero dependencies:** uses the global `fetch`. Node 18+, Bun, Deno, Cloudflare Workers, Vercel Edge. ESM and CommonJS.
@@ -123,7 +123,7 @@ Every TikTok method accepts `raw: true` to get TikTok's own JSON in `data` inste
 
 ## Other platforms (beta)
 
-YouTube (8 endpoints), Reddit (5), X (3), Telegram (1), Bluesky (3) and Pinterest (2) are in beta. They use the same API key, the same `{ data, pagination, meta }` envelope and the same credits as Instagram and TikTok. Beta means the routes and fields are stable enough to build on, and fields may still be added. This SDK version has no typed methods for them: call them with `hh.get()` for one answer and `hh.paginate()` to walk a cursor. Both keep the SDK's auth, retries, timeouts and typed errors.
+YouTube (8 endpoints), Reddit (5), X (3), Telegram (1), Bluesky (3), Pinterest (2), Threads (5), Twitch (2), Snapchat (2), Facebook (2), SoundCloud (1) and Linktree (1) are in beta. They use the same API key, the same `{ data, pagination, meta }` envelope and the same credits as Instagram and TikTok. Beta means the routes and fields are stable enough to build on, and fields may still be added. This SDK version has no typed methods for them: call them with `hh.get()` for one answer and `hh.paginate()` to walk a cursor. Both keep the SDK's auth, retries, timeouts and typed errors.
 
 ```ts
 // One answer
@@ -138,9 +138,16 @@ for await (const page of hh.paginate('/youtube/search', { q: 'espresso', type: '
 await hh.get(`/x/posts/${encodeURIComponent('https://x.com/nasa/status/1234567890')}`);
 await hh.get('/reddit/subreddits/python/posts', { sort: 'top', time: 'week', limit: 50 });
 await hh.get('/bluesky/users/nasa.bsky.social/posts');
+await hh.get('/threads/users/nasa/posts'); // the latest few posts, no cursor
+await hh.get('/facebook/search/pages', { q: 'nasa' });
+for await (const page of hh.paginate('/twitch/channels/nasa/videos', { sort: 'views' }, { maxPages: 2 })) {
+  console.log(page.data.length); // 20 videos a page
+}
 ```
 
-Routes, parameters and fields per platform: [YouTube](https://api.handlehaul.com/docs/youtube-api), [Reddit](https://api.handlehaul.com/docs/reddit-api), [X](https://api.handlehaul.com/docs/x-api), [Telegram](https://api.handlehaul.com/docs/telegram-api), [Bluesky](https://api.handlehaul.com/docs/bluesky-api), [Pinterest](https://api.handlehaul.com/docs/pinterest-api).
+A Threads or Facebook account that does not exist answers `502 upstream_unavailable` (a `ServerError`, retried like any 5xx before it is thrown), and a missing Snapchat profile answers `404`; neither is charged.
+
+Routes, parameters and fields per platform: [YouTube](https://api.handlehaul.com/docs/youtube-api), [Reddit](https://api.handlehaul.com/docs/reddit-api), [X](https://api.handlehaul.com/docs/x-api), [Telegram](https://api.handlehaul.com/docs/telegram-api), [Bluesky](https://api.handlehaul.com/docs/bluesky-api), [Pinterest](https://api.handlehaul.com/docs/pinterest-api), [Threads](https://api.handlehaul.com/docs/threads-api), [Twitch](https://api.handlehaul.com/docs/twitch-api), [Snapchat](https://api.handlehaul.com/docs/snapchat-api), [Facebook](https://api.handlehaul.com/docs/facebook-api), [SoundCloud](https://api.handlehaul.com/docs/soundcloud-api), [Linktree](https://api.handlehaul.com/docs/linktree-api).
 
 ## Account and utilities
 
@@ -379,7 +386,7 @@ npm run spec:pull   # refresh spec/openapi.json from the live API and regenerate
 - Notes for coding agents: [AGENTS.md](AGENTS.md)
 - Support: [support@handlehaul.com](mailto:support@handlehaul.com)
 
-HandleHaul is operated by Oxynlabs, LLC and is not affiliated with Instagram, Meta, TikTok, YouTube, Google, Reddit, X, Telegram, Bluesky or Pinterest.
+HandleHaul is operated by Oxynlabs, LLC and is not affiliated with Instagram, Meta, TikTok, YouTube, Google, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud or Linktree.
 
 ## License
 

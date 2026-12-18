@@ -1,6 +1,6 @@
 # handlehaul (npm)
 
-> Official JavaScript/TypeScript SDK and CLI for the HandleHaul API, one API for public social media data. Typed methods for Instagram and TikTok: profiles, newest-first followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search (63 routes with account and status). YouTube, Reddit, X, Telegram, Bluesky and Pinterest are in beta and reachable with `hh.get()` / `hh.paginate()`. Zero dependencies, Node 18+, Bun, Deno, edge runtimes.
+> Official JavaScript/TypeScript SDK and CLI for the HandleHaul API, one API for public social media data. Typed methods for Instagram and TikTok: profiles, newest-first followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search (63 routes with account and status). YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree are in beta and reachable with `hh.get()` / `hh.paginate()`. Zero dependencies, Node 18+, Bun, Deno, edge runtimes.
 
 Install: `npm install handlehaul`. Auth: API key in the `HANDLEHAUL_API_KEY` environment variable (server-side only). `hh_test_` keys return sample data and cost nothing.
 
