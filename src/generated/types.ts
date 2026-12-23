@@ -293,7 +293,7 @@ export interface Meta {
   request_id: string;
   cached: boolean;
   cache_age_seconds: number;
-  /** What this call cost: 1 credit, a following page included, 0 for a cache hit, sandbox keys and errors. */
+  /** What this call cost: 1 credit, a following page included, 0 for sandbox keys and errors. */
   credits_charged: number;
   credits_remaining: number;
   /** Present when part of credits_charged paid for looking up a username. Send the numeric id to skip it. */

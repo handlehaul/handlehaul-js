@@ -5,7 +5,7 @@ import type { HandleHaulResponse, Page, Status, TikTokSearchResultFor, TikTokSea
 import type { Account, AccountDetails, AddYoursTemplate, Audio, Comment, Embed, FollowItem, Hashtag, Highlight, Longform, Media, MediaStats, Place, Post, PostInsights, Profile, ResolveResult, Story, SuggestedUser, TikTokComment, TikTokHashtag, TikTokMusic, TikTokPlaylist, TikTokPost, TikTokProfile, TikTokSearchResult, TikTokTranscript, TikTokUser, User } from './types.js';
 
 export interface FreshOption {
-  /** true skips the cache (billed as a live call). */
+  /** true skips the cache. */
   fresh?: boolean;
 }
 export interface CursorOption {
@@ -355,7 +355,7 @@ export class Instagram {
 
   /**
    * Accounts an account follows.
-   * Up to about 200 accounts a page. 1 credit a page (free from cache).
+   * Up to about 200 accounts a page. 1 credit a page.
    *
    * `GET /v1/instagram/users/{user}/following`
    *

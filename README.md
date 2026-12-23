@@ -233,24 +233,24 @@ const hh = new HandleHaul({
 await hh.tiktok.profile('nasa', { timeout: 10_000, maxRetries: 0, signal: AbortSignal.timeout(15_000) });
 ```
 
-## Credits, cache and meta
+## Credits and meta
 
-1 credit per successful call on every platform (plus 1 when a username has to be looked up on a user list); a following page of about 200 accounts is 1 credit too. Cache hits, failed calls and `429`s are free. Every answer carries `meta`:
+1 credit per successful call on every platform (plus 1 when a username has to be looked up on a user list); a following page of about 200 accounts is 1 credit too. Failed calls and `429`s are free. Every answer carries `meta`:
 
 ```ts
 const { meta } = await hh.instagram.following('natgeo');
-meta.credits_charged;   // what this call cost (0 when cached)
+meta.credits_charged;   // what this call cost
 meta.credits_remaining; // your balance
-meta.cached;            // true = served from cache, not billed
+meta.cached;            // true = served from cache
 meta.lookup_credits;    // present when a credit paid for looking up a username
 meta.order;             // "newest_first" | "unspecified" (follow lists)
 // postLikersAll() only: meta.truncated (true = partial, false = complete, null = the post hides its like count) and meta.like_count
 meta.request_id;        // quote it to support
 ```
 
-Pass `fresh: true` to skip the cache (billed as a live call).
+Pass `fresh: true` to skip the cache.
 
-Buy credits with a plan, or pay as you go from $20 at $2.50 per 1,000 calls with no plan needed ($2.00 per 1,000 for extra credits on a plan). Credits are kept until used. Prices: [handlehaul.com/pricing](https://handlehaul.com/pricing).
+Buy credits with a plan, or pay as you go from $20 at $2.50 per 1,000 calls with no plan needed ($2.00 per 1,000 for extra credits on a plan). Prepaid credits last 6 months from purchase, and unused plan credits roll over one month. Prices: [handlehaul.com/pricing](https://handlehaul.com/pricing).
 
 ## Sandbox keys
 

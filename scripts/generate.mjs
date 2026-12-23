@@ -466,7 +466,7 @@ import type { HandleHaulResponse, Page, Status, TikTokSearchResultFor, TikTokSea
 import type { ${[...usedTypes].sort().join(', ')} } from './types.js';
 
 export interface FreshOption {
-  /** true skips the cache (billed as a live call). */
+  /** true skips the cache. */
   fresh?: boolean;
 }
 export interface CursorOption {

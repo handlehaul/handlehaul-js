@@ -67,7 +67,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -99,7 +99,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -143,7 +143,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -203,7 +203,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -214,7 +214,7 @@ export const ROUTES: readonly RouteDef[] = [
     "command": "following",
     "path": "/instagram/users/{user}/following",
     "summary": "Accounts an account follows",
-    "description": "Up to about 200 accounts a page. 1 credit a page (free from cache).",
+    "description": "Up to about 200 accounts a page. 1 credit a page.",
     "tag": "Users",
     "auth": true,
     "list": true,
@@ -263,7 +263,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -315,7 +315,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -355,7 +355,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -420,7 +420,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -473,7 +473,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -526,7 +526,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -579,7 +579,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -632,7 +632,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -677,7 +677,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -738,7 +738,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -771,7 +771,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -804,7 +804,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -858,7 +858,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -899,7 +899,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -948,7 +948,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -989,7 +989,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1022,7 +1022,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1063,7 +1063,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1104,7 +1104,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1160,7 +1160,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1201,7 +1201,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1234,7 +1234,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1275,7 +1275,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1308,7 +1308,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1361,7 +1361,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1393,7 +1393,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1426,7 +1426,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1467,7 +1467,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1528,7 +1528,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1569,7 +1569,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1610,7 +1610,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1643,7 +1643,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1696,7 +1696,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1729,7 +1729,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1762,7 +1762,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1803,7 +1803,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1852,7 +1852,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -1885,7 +1885,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -1934,7 +1934,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -1983,7 +1983,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2032,7 +2032,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2081,7 +2081,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2130,7 +2130,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2179,7 +2179,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2228,7 +2228,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2269,7 +2269,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2310,7 +2310,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2359,7 +2359,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2408,7 +2408,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
@@ -2457,7 +2457,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2498,7 +2498,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2547,7 +2547,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2588,7 +2588,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2637,7 +2637,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2710,7 +2710,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       },
       {
         "name": "raw",
@@ -2765,7 +2765,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "true skips the cache (full price)."
+        "description": "true skips the cache."
       }
     ]
   },
