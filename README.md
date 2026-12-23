@@ -6,7 +6,7 @@
 [![CI](https://github.com/handlehaul/handlehaul-js/actions/workflows/ci.yml/badge.svg)](https://github.com/handlehaul/handlehaul-js/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0A0A0A.svg)](LICENSE)
 
-The official JavaScript/TypeScript SDK and CLI for the [HandleHaul API](https://handlehaul.com), one API for public social media data. Give it a handle and it returns clean JSON: Instagram and TikTok profiles, newest-first followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search.
+The official JavaScript/TypeScript SDK and CLI for the [HandleHaul API](https://handlehaul.com), one API for public social media data. Give it a handle and it returns clean JSON: Instagram and TikTok profiles, followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search.
 
 The API covers 14 platforms with 95 endpoints. Instagram (41) and TikTok (19) are generally available; YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree are in beta. This SDK has typed methods for Instagram and TikTok; call the beta platforms (and any route newer than your SDK version) with `hh.get()` and `hh.paginate()`, as shown in [Other platforms (beta)](#other-platforms-beta).
 
@@ -32,7 +32,7 @@ import { HandleHaul } from 'handlehaul';
 
 const hh = new HandleHaul(); // reads process.env.HANDLEHAUL_API_KEY
 const { data } = await hh.instagram.following('natgeo');
-console.log(data[0].username); // the account @natgeo followed most recently
+console.log(data[0].username); // an account @natgeo follows
 ```
 
 TikTok works the same way:
@@ -56,10 +56,10 @@ CommonJS: `const { HandleHaul } = require('handlehaul');`
 const { data: profile } = await hh.instagram.profile('natgeo');        // includes the numeric id and counts
 await hh.instagram.accountDetails(profile.id);                          // joined date, country, username changes
 
-// Followers and following, newest first: position 1 = most recent follow
+// Followers and following
 const { data: followers, meta } = await hh.instagram.followers('natgeo'); // 25 a page
 const { data: following } = await hh.instagram.following('natgeo');       // about 200 a page
-console.log(meta.order); // "newest_first"
+console.log(meta.order); // "newest_first" or "unspecified"
 await hh.instagram.searchFollowing('natgeo', { q: 'nasa' });             // does @natgeo follow @nasa?
 
 // Content
@@ -94,7 +94,7 @@ await hh.instagram.searchPlaces({ lat: 48.8584, lng: 2.2945 });
 await hh.instagram.audioTrending();
 ```
 
-Instagram shares no follow dates with anyone. To know *when* a follow happened, save the first page on a schedule and compare: see [`examples/new-followers-diff.ts`](examples/new-followers-diff.ts). A row missing from one call is not an unfollow (a page can come back one row short); confirm over several calls. Want newest-first order on every call? Pass `strictOrder: true`: the API keeps asking for that order even when it is slow to get (followers can take about 10 seconds). It never causes an error, so still check `meta.order` on each page.
+Instagram shares no follow dates with anyone. To know *when* a follow happened, save the list on a schedule and compare ids: see [`examples/new-followers-diff.ts`](examples/new-followers-diff.ts). A row missing from one call is not an unfollow (a page can come back one row short); confirm over several calls. Follow lists do not promise an order: compare rows by `id`, not by position. `meta.order` says what order each page came in, `newest_first` or `unspecified`. If your product needs the latest follows first, [contact us](https://handlehaul.com/contact).
 
 ## TikTok
 
@@ -162,7 +162,7 @@ await hh.resolve('https://www.instagram.com/reel/C0abc123/'); // Instagram URL -
 Every list method returns one page (`data`, `pagination`, `meta`). To walk the cursor, use `.iterate()` for items or `.pages()` for whole pages. Both fetch lazily, so breaking out of the loop stops further (billed) calls.
 
 ```ts
-// The 100 most recent followers (4 pages of 25)
+// 100 followers (4 pages of 25)
 for await (const user of hh.instagram.followers.iterate('natgeo', { limit: 100 })) {
   console.log(user.position, user.username);
 }
@@ -282,7 +282,7 @@ handlehaul account | status | resolve <url>
 ```
 
 - Platforms: `instagram` (alias `ig`) and `tiktok` (alias `tt`). The beta platforms have no CLI commands in this version; use `hh.get()` or the REST API. Commands are the method names in kebab-case: `account-details`, `post-comments`, `search-users`, `transcript-by-url`, ...
-- Route options are flags: `--sort views`, `--strict-order`, `--by id`, `--type users`, `--region US`, `--lang en`, `--post <id>`, `--fresh`, `--raw`, `--cursor <c>`.
+- Route options are flags: `--sort views`, `--by id`, `--type users`, `--region US`, `--lang en`, `--post <id>`, `--fresh`, `--raw`, `--cursor <c>`.
 - Lists: `--pages <n>` fetches n pages and merges them, `--all` follows the cursor to the end, `--limit <n>` stops after n items. Each page is one billed call.
 - Output: JSON on stdout (`--compact` for one line, `--data` for only `data`, `--jsonl` for one list item per line). Errors are JSON on stderr with exit code 1; usage errors exit with 2.
 - `handlehaul --help` lists every command; `handlehaul <platform> <command> --help` shows a command's options and docs link.
@@ -295,8 +295,8 @@ handlehaul account | status | resolve <url>
 | `instagram.profile(user, { by? })` | `GET /v1/instagram/users/{user}` | `Profile` |
 | `instagram.profileByUsername(username)` | `GET /v1/instagram/users/by-username/{username}` | `Profile` |
 | `instagram.profileById(id)` | `GET /v1/instagram/users/by-id/{id}` | `Profile` |
-| `instagram.followers(user, { by?, strictOrder? })` | `GET /v1/instagram/users/{user}/followers` | page of `FollowItem`, newest first |
-| `instagram.following(user, { by?, strictOrder? })` | `GET /v1/instagram/users/{user}/following` | page of `FollowItem`, newest first |
+| `instagram.followers(user, { by? })` | `GET /v1/instagram/users/{user}/followers` | page of `FollowItem` |
+| `instagram.following(user, { by? })` | `GET /v1/instagram/users/{user}/following` | page of `FollowItem` |
 | `instagram.posts(user)` | `GET /v1/instagram/users/{user}/posts` | page of `Post` |
 | `instagram.reels(user, { sort? })` | `GET /v1/instagram/users/{user}/reels` | page of `Media` |
 | `instagram.tagged(user)` | `GET /v1/instagram/users/{user}/tagged` | page of `Media` |

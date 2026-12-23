@@ -1,10 +1,10 @@
 /**
- * Who did @user recently follow on Instagram?
+ * Which accounts does @user follow on Instagram?
  *
  *   HANDLEHAUL_API_KEY=hh_test_... npx tsx examples/instagram-recent-follows.ts natgeo
  *
- * The following list comes back in Instagram's real newest-first order:
- * position 1 is the account they followed most recently.
+ * The list does not promise an order. Only when meta.order is "newest_first"
+ * is position 1 the account they followed most recently.
  */
 import { HandleHaul, NotFoundError, PrivateAccountError } from 'handlehaul';
 
@@ -13,7 +13,7 @@ const hh = new HandleHaul(); // reads HANDLEHAUL_API_KEY
 
 try {
   const { data, meta } = await hh.instagram.following(username);
-  console.log(`@${username} most recently followed (order: ${meta.order}):`);
+  console.log(`@${username} follows (order: ${meta.order}):`);
   for (const user of data.slice(0, 20)) {
     console.log(`${String(user.position).padStart(3)}. @${user.username}${user.full_name ? ` (${user.full_name})` : ''}`);
   }

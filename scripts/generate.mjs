@@ -492,7 +492,7 @@ export interface TikTokSearchMethod {
   ): AsyncIterableIterator<Page<TikTokSearchResultFor<K>>>;
 }
 
-/** Instagram: profiles, newest-first followers and following, posts, reels, stories, comments, hashtags, places, audio and search. */
+/** Instagram: profiles, followers and following, posts, reels, stories, comments, hashtags, places, audio and search. */
 ${groupClass('instagram')}
 /** TikTok: profiles, posts, followers and following, comments, transcripts, sounds, hashtags and search. */
 ${groupClass('tiktok')}

@@ -4,6 +4,7 @@
  * The API key stays on the server (HANDLEHAUL_API_KEY in .env.local or your
  * host's secrets). Browser code calls this route, never the HandleHaul API directly.
  * The route is not an open proxy: one endpoint, validated input.
+ * Rows are the latest follows only when `order` is "newest_first"; the list does not promise it.
  */
 import { HandleHaul, HandleHaulError } from 'handlehaul';
 

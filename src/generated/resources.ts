@@ -33,7 +33,7 @@ export interface InstagramProfileParams extends RequestOptions, FreshOption {
 export interface InstagramFollowersParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
-  /** Optional. true = always ask for newest-first order, even when it is slow to get (followers can take ~10 s). Never causes an error: check meta.order on each page. */
+  /** Optional. true = ask for newest-first order (followers can take ~10 s). That order is not promised and never causes an error: check meta.order on each page. Newest-first access is on request. */
   strictOrder?: boolean;
 }
 
@@ -41,7 +41,7 @@ export interface InstagramFollowersParams extends RequestOptions, CursorOption, 
 export interface InstagramFollowingParams extends RequestOptions, CursorOption, FreshOption {
   /** Optional: says whether user is a username or an id, instead of guessing from the digits. */
   by?: 'username' | 'id';
-  /** Optional. true = always ask for newest-first order, even when it is slow to get (followers can take ~10 s). Never causes an error: check meta.order on each page. */
+  /** Optional. true = ask for newest-first order (followers can take ~10 s). That order is not promised and never causes an error: check meta.order on each page. Newest-first access is on request. */
   strictOrder?: boolean;
 }
 
@@ -305,7 +305,7 @@ export interface TikTokSearchMethod {
   ): AsyncIterableIterator<Page<TikTokSearchResultFor<K>>>;
 }
 
-/** Instagram: profiles, newest-first followers and following, posts, reels, stories, comments, hashtags, places, audio and search. */
+/** Instagram: profiles, followers and following, posts, reels, stories, comments, hashtags, places, audio and search. */
 export class Instagram {
   private readonly core: HandleHaulCore;
 
@@ -342,7 +342,7 @@ export class Instagram {
   }
 
   /**
-   * Followers, newest first.
+   * Followers of an account.
    * Up to 25 accounts a page. 1 credit a page.
    *
    * `GET /v1/instagram/users/{user}/followers`
@@ -354,8 +354,8 @@ export class Instagram {
   readonly followers: ListMethod<FollowItem, InstagramFollowersParams>;
 
   /**
-   * Following, newest first.
-   * Up to about 200 accounts a page, newest first when available (see meta.order). 1 credit a page (free from cache).
+   * Accounts an account follows.
+   * Up to about 200 accounts a page. 1 credit a page (free from cache).
    *
    * `GET /v1/instagram/users/{user}/following`
    *

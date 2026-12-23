@@ -3,20 +3,26 @@
  *
  *   HANDLEHAUL_API_KEY=hh_test_... npx tsx examples/new-followers-diff.ts natgeo
  *
- * Instagram does not share follow dates, so we save the newest followers to a
- * file and compare on the next run (run it on a schedule, e.g. hourly).
- * Followers come newest first, so the first pages hold every new follower.
+ * Instagram does not share follow dates, so we save the follower ids to a file
+ * and compare on the next run (run it on a schedule, e.g. daily).
+ * The list does not promise an order, so this reads the whole list each time:
+ * 1 credit per 25 followers.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { HandleHaul } from 'handlehaul';
 
 const username = process.argv[2] ?? 'natgeo';
-const snapshotFile = `${username}-followers.json`;
+const snapshotFile = `${username}-follower-ids.json`;
+const MAX = 5000; // stop here (200 credits). Raise it for larger accounts.
 const hh = new HandleHaul();
 
-// The newest 100 followers (4 pages of 25). Raise the limit for busy accounts.
-const latest: string[] = [];
-for await (const user of hh.instagram.followers.iterate(username, { limit: 100 })) latest.push(user.username);
+const now = new Map<string, string>(); // id -> username (ids never change)
+for await (const user of hh.instagram.followers.iterate(username, { limit: MAX })) now.set(user.id, user.username);
+if (now.size >= MAX) {
+  // A partial list cannot tell a new follower from an older one we did not read.
+  console.error(`@${username} has more than ${MAX} followers: raise MAX to compare the whole list.`);
+  process.exit(1);
+}
 
 let previous: string[] | null = null;
 try {
@@ -27,10 +33,11 @@ try {
 
 if (previous) {
   const known = new Set(previous);
-  const added = latest.filter((u) => !known.has(u));
+  const added = [...now].filter(([id]) => !known.has(id)).map(([, name]) => name);
   console.log(added.length ? `New followers of @${username}:\n${added.map((u) => `  @${u}`).join('\n')}` : 'No new followers.');
 } else {
-  console.log(`Saved the newest ${latest.length} followers of @${username}. Run again later to see who is new.`);
+  console.log(`Saved ${now.size} followers of @${username}. Run again later to see who is new.`);
 }
 // Note: an account missing from one call is NOT an unfollow (a page can be one row short).
-await writeFile(snapshotFile, JSON.stringify(latest));
+// So keep the ids we already knew: if one comes back, it is not a new follower.
+await writeFile(snapshotFile, JSON.stringify([...new Set([...(previous ?? []), ...now.keys()])]));

@@ -9,14 +9,14 @@ import { HandleHaulRoot, Instagram, TikTok } from './generated/resources.js';
  *
  * const hh = new HandleHaul(); // reads HANDLEHAUL_API_KEY
  * const { data } = await hh.instagram.following('natgeo');
- * console.log(data[0].username); // the account @natgeo followed most recently
+ * console.log(data[0].username); // an account @natgeo follows
  *
  * const { data: tiktok } = await hh.tiktok.profile('nasa');
  * console.log(tiktok.counts.followers);
  * ```
  */
 export class HandleHaul extends HandleHaulRoot {
-  /** Instagram: profiles, newest-first followers and following, posts, reels, stories, comments, hashtags, places, audio, search. */
+  /** Instagram: profiles, followers and following, posts, reels, stories, comments, hashtags, places, audio, search. */
   readonly instagram: Instagram;
   /** TikTok: profiles, posts, followers and following, comments, transcripts, sounds, hashtags, search. */
   readonly tiktok: TikTok;

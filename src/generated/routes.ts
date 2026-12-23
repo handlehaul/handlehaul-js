@@ -153,7 +153,7 @@ export const ROUTES: readonly RouteDef[] = [
     "name": "followers",
     "command": "followers",
     "path": "/instagram/users/{user}/followers",
-    "summary": "Followers, newest first",
+    "summary": "Followers of an account",
     "description": "Up to 25 accounts a page. 1 credit a page.",
     "tag": "Users",
     "auth": true,
@@ -195,7 +195,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "Optional. true = always ask for newest-first order, even when it is slow to get (followers can take ~10 s). Never causes an error: check meta.order on each page."
+        "description": "Optional. true = ask for newest-first order (followers can take ~10 s). That order is not promised and never causes an error: check meta.order on each page. Newest-first access is on request."
       },
       {
         "name": "fresh",
@@ -213,8 +213,8 @@ export const ROUTES: readonly RouteDef[] = [
     "name": "following",
     "command": "following",
     "path": "/instagram/users/{user}/following",
-    "summary": "Following, newest first",
-    "description": "Up to about 200 accounts a page, newest first when available (see meta.order). 1 credit a page (free from cache).",
+    "summary": "Accounts an account follows",
+    "description": "Up to about 200 accounts a page. 1 credit a page (free from cache).",
     "tag": "Users",
     "auth": true,
     "list": true,
@@ -255,7 +255,7 @@ export const ROUTES: readonly RouteDef[] = [
         "in": "query",
         "type": "boolean",
         "required": false,
-        "description": "Optional. true = always ask for newest-first order, even when it is slow to get (followers can take ~10 s). Never causes an error: check meta.order on each page."
+        "description": "Optional. true = ask for newest-first order (followers can take ~10 s). That order is not promised and never causes an error: check meta.order on each page. Newest-first access is on request."
       },
       {
         "name": "fresh",

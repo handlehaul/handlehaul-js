@@ -1,13 +1,13 @@
 # handlehaul (npm)
 
-> Official JavaScript/TypeScript SDK and CLI for the HandleHaul API, one API for public social media data. Typed methods for Instagram and TikTok: profiles, newest-first followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search (63 routes with account and status). YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree are in beta and reachable with `hh.get()` / `hh.paginate()`. Zero dependencies, Node 18+, Bun, Deno, edge runtimes.
+> Official JavaScript/TypeScript SDK and CLI for the HandleHaul API, one API for public social media data. Typed methods for Instagram and TikTok: profiles, followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search (63 routes with account and status). YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree are in beta and reachable with `hh.get()` / `hh.paginate()`. Zero dependencies, Node 18+, Bun, Deno, edge runtimes.
 
 Install: `npm install handlehaul`. Auth: API key in the `HANDLEHAUL_API_KEY` environment variable (server-side only). `hh_test_` keys return sample data and cost nothing.
 
 ```ts
 import { HandleHaul } from 'handlehaul';
 const hh = new HandleHaul();
-const { data } = await hh.instagram.following('natgeo'); // data[0] = most recent follow
+const { data } = await hh.instagram.following('natgeo'); // about 200 a page; no order promised
 const { data: tiktok } = await hh.tiktok.profile('nasa');
 for await (const u of hh.instagram.followers.iterate('natgeo', { limit: 100 })) console.log(u.username);
 ```
@@ -29,7 +29,7 @@ CLI: `npx handlehaul tiktok profile nasa`, `npx handlehaul tiktok transcript <ur
 
 ## Examples
 
-- [Recent follows of an Instagram user](https://github.com/handlehaul/handlehaul-js/blob/main/examples/instagram-recent-follows.ts)
+- [Accounts an Instagram user follows](https://github.com/handlehaul/handlehaul-js/blob/main/examples/instagram-recent-follows.ts)
 - [New Instagram followers since the last run](https://github.com/handlehaul/handlehaul-js/blob/main/examples/new-followers-diff.ts)
 - [TikTok transcripts of an account's latest videos](https://github.com/handlehaul/handlehaul-js/blob/main/examples/tiktok-transcripts.ts)
 - [Next.js route handler](https://github.com/handlehaul/handlehaul-js/blob/main/examples/nextjs-route-handler/app/api/recent-follows/%5Busername%5D/route.ts)

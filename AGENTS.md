@@ -27,10 +27,10 @@ const hh = new HandleHaul(); // reads process.env.HANDLEHAUL_API_KEY
 ## Common tasks
 
 ```ts
-// Instagram: who did @user follow most recently? position 1 = newest
+// Instagram: who does @user follow? (about 200 a page, no order promised)
 const { data, meta } = await hh.instagram.following('natgeo');
 
-// Newest followers (25 a page)
+// Followers (25 a page, no order promised)
 const { data: followers } = await hh.instagram.followers('natgeo');
 
 // Walk pages lazily (stops fetching when you stop iterating)
@@ -77,7 +77,7 @@ Catch `HandleHaulError` (or a subclass) and branch on `err.code`:
 
 ## Facts to get right
 
-- Instagram follow lists are newest first (`meta.order === 'newest_first'`). Instagram shares no follow dates: to date follows, snapshot and compare.
+- Instagram follow lists do not promise an order: compare rows by `id`, and describe positions as recency only when `meta.order === 'newest_first'`. Newest-first access is on request (support@handlehaul.com). Instagram shares no follow dates: to date follows, snapshot and compare.
 - A row missing from one call is not an unfollow; confirm over several calls.
 - Every answer has `meta.credits_charged` and `meta.credits_remaining`.
 - `postLikersAll()` returns what Instagram gives in one call: at most about 100 likers (up to about 200 on some posts), not every liker. `meta.truncated` is true when the list is partial, false when complete, null when the post hides its like count; `meta.like_count` is the post's count.
