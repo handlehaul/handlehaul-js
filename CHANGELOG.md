@@ -2,6 +2,20 @@
 
 All notable changes to this package are documented here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.3.0 (unreleased)
+
+Typed methods for all 14 platforms. Nothing was removed or renamed.
+
+- New: `hh.youtube`, `hh.reddit`, `hh.x`, `hh.telegram`, `hh.bluesky`, `hh.pinterest`, `hh.threads`, `hh.twitch`, `hh.snapchat`, `hh.facebook`, `hh.soundcloud` and `hh.linktree` (beta), with types for every answer. The client covers all 98 routes of the API. See [api.md](api.md).
+- New CLI commands for the same platforms, for example `npx handlehaul youtube transcript <video>`. Short names: `yt` and `twitter`.
+- Errors have `docUrl`, `retryable`, `param` and `allowed` when the API sends them. `retryable: false` stops the automatic retries.
+- A 502, 503 or 504 without a JSON body throws a `ServerError` with a clear message and the code `upstream_unavailable`, `service_busy` or `upstream_timeout`. Before, the code was `internal_error`.
+- Paging stops when a page returns the cursor it was asked for. `meta.truncated` is typed on every list, and the CLI reports it.
+- New exports: `PLATFORMS` and the platform classes. `ROUTES` rows have `beta`.
+- New error codes in `ErrorCode`: `post_not_found`, `item_not_found`, `transcript_not_found`, `video_unavailable` and `geo_restricted`.
+- `Status.sources` is deprecated.
+- Shorter README. Samples no longer use ids that do not exist.
+
 ## 0.2.2 (2026-12-23)
 
 - Docs only, no code changes: Instagram followers and following no longer promise an order. Compare rows by `id`; `meta.order` says what order each page came in, and newest-first access is on request ([contact us](https://handlehaul.com/contact)). `strictOrder` keeps working.

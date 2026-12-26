@@ -1,7 +1,7 @@
 {
   "name": "handlehaul",
-  "version": "0.2.2",
-  "description": "Official JavaScript/TypeScript SDK and CLI for the HandleHaul API, one API for public social media data. Typed Instagram and TikTok methods (profiles, followers and following, posts, reels, stories, comments, TikTok transcripts, search); YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree (beta) through hh.get().",
+  "version": "0.3.0",
+  "description": "Official JavaScript and TypeScript SDK and CLI for the HandleHaul API: public social media data as JSON. Typed methods for Instagram, TikTok, YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree.",
   "keywords": [
     "handlehaul",
     "instagram",
@@ -68,6 +68,7 @@
   "files": [
     "dist",
     "README.md",
+    "api.md",
     "CHANGELOG.md",
     "LICENSE",
     "AGENTS.md",
@@ -82,6 +83,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "generate": "node scripts/generate.mjs",
+    "spec:check": "node scripts/pull-spec.mjs --check",
     "spec:pull": "node scripts/pull-spec.mjs && node scripts/generate.mjs",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
