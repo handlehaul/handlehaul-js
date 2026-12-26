@@ -119,6 +119,36 @@ describe('cli', () => {
     expect((await cli([])).code).toBe(2);
   });
 
+  it('covers the newer platforms, with short names', async () => {
+    const yt = await cli(['yt', 'comment-replies', 'c1', '--video', 'v1']);
+    expect(pathOf(yt.calls[0])).toBe('/v1/youtube/videos/v1/comments/c1/replies');
+    const x = await cli(['twitter', 'profile', 'jack']);
+    expect(pathOf(x.calls[0])).toBe('/v1/x/users/jack');
+    const lt = await cli(['linktree', 'profile', 'someone']);
+    expect(lt.calls).toHaveLength(1);
+    const missing = await cli(['reddit', 'post-comments', 'p1']);
+    expect(missing.code).toBe(2);
+    expect(missing.err).toContain('--subreddit');
+    expect(missing.calls).toHaveLength(0);
+  });
+
+  it('reddit --limit is both the row limit and the API option', async () => {
+    const r = await cli(['reddit', 'subreddit-posts', 'python', '--limit', '2', '--data'], [json({ ...page(1, 2, null) })]);
+    expect(r.code).toBe(0);
+    expect(r.calls).toHaveLength(1);
+    expect(r.calls[0].url.searchParams.get('limit')).toBe('2');
+    expect(JSON.parse(r.out)).toHaveLength(2);
+  });
+
+  it('says so when a list ended early', async () => {
+    const early = { ...page(3, 2, null), meta: meta({ truncated: true }) };
+    const merged = await cli(['ig', 'followers', 'natgeo', '--all'], [json(page(1, 2, 'c2')), json(early)]);
+    expect(JSON.parse(merged.out).meta.truncated).toBe(true);
+    const rows = await cli(['ig', 'followers', 'natgeo', '--all', '--jsonl'], [json(page(1, 2, 'c2')), json(early)]);
+    expect(rows.err).toContain('meta.truncated');
+    expect(rows.out).not.toContain('truncated');
+  });
+
   it('--help lists every command from the route table', async () => {
     const r = await cli(['--help']);
     expect(r.code).toBe(0);

@@ -57,6 +57,7 @@ export interface TikTokPost {
   /** Short-lived media URL; TikTok's CDN may refuse it outside a browser. */
   play_url: string | null;
   images: Array<string> | null;
+  /** TikTok sends big counts already rounded (e.g. 3600000); passed on as TikTok gives them. */
   counts: {
     views: number | null;
     likes: number | null;
@@ -71,7 +72,10 @@ export interface TikTokPost {
   language: string | null;
   location: string | null;
   has_captions: boolean;
+  /** TikTok's own ad flag, passed through unchanged (true e.g. when a video is promoted as an ad). Not a judgement about the engagement. */
   is_ad: boolean;
+  /** Pinned to the top of the creator's profile. TikTok lists pinned posts first on the first page of an account's posts, whatever their date; the rest come newest first. */
+  is_pinned?: boolean;
 }
 
 export interface TikTokComment {
@@ -152,8 +156,10 @@ export interface Profile extends User {
 }
 
 export interface FollowItem extends User {
-  /** 1 = most recent, counting across pages. */
+  /** Place in the list as returned, counting across pages. 1 is the most recent only when meta.order is "newest_first". */
   position: number;
+  /** Time of the account's latest story, as a Unix timestamp in seconds (Instagram's latest_reel_media). 0 when the account has no current story; null when it was not available for this page. */
+  latest_reel_media?: number | null;
 }
 
 export interface Post {
@@ -270,7 +276,10 @@ export interface Audio {
   artist: string;
   is_original: boolean;
   duration_seconds: number | null;
+  /** Reels using the audio. Exact on /audio/{audio}; in search and trending lists, Instagram's rounded figure ("48K reels" → 48000). */
   reel_count: number | null;
+  /** true when reel_count is the exact count, false when it is the rounded figure. */
+  reel_count_exact?: boolean;
   cover_url: string;
 }
 
@@ -309,7 +318,7 @@ export interface ListMeta extends Meta {
   order?: 'newest_first' | 'unspecified';
   /** The profile hides this list; the page is empty, the list is not. */
   list_hidden?: boolean;
-  /** likers/all only: true when Instagram returned part of the likers, false when the list is complete, null when the post hides its like count. */
+  /** true when the list ended early and rows are missing. Null or left out when that is not known: a missing field does not mean the list is complete. */
   truncated?: boolean | null;
   /** likers/all only: the post's like count (null when hidden). */
   like_count?: number | null;
@@ -342,7 +351,7 @@ export interface ErrorBody {
     credits_charged: 0;
   };
   error: {
-    code: 'missing_api_key' | 'invalid_api_key' | 'too_many_bad_keys' | 'account_suspended' | 'account_closed' | 'account_rejected' | 'account_not_approved' | 'promo_limit' | 'insufficient_credits' | 'key_quota_exceeded' | 'rate_limited' | 'promo_rate_limited' | 'concurrency_limited' | 'ip_not_allowed' | 'purchase_locked' | 'invalid_request' | 'invalid_cursor' | 'user_not_found' | 'private_account' | 'order_unavailable' | 'upstream_unavailable' | 'upstream_timeout' | 'platform_disabled' | 'service_busy' | 'not_found' | 'unauthorized' | 'forbidden' | 'internal_error';
+    code: 'missing_api_key' | 'invalid_api_key' | 'too_many_bad_keys' | 'account_suspended' | 'account_closed' | 'account_rejected' | 'account_not_approved' | 'promo_limit' | 'insufficient_credits' | 'key_quota_exceeded' | 'rate_limited' | 'promo_rate_limited' | 'concurrency_limited' | 'ip_not_allowed' | 'purchase_locked' | 'invalid_request' | 'invalid_cursor' | 'user_not_found' | 'post_not_found' | 'item_not_found' | 'transcript_not_found' | 'private_account' | 'video_unavailable' | 'geo_restricted' | 'order_unavailable' | 'upstream_unavailable' | 'upstream_timeout' | 'platform_disabled' | 'service_busy' | 'not_found' | 'unauthorized' | 'forbidden' | 'internal_error';
     message: string;
     request_id: string | null;
     docs?: string;
@@ -365,7 +374,7 @@ export interface PostInsights {
     likes: number | null;
     comments: number | null;
   };
-  /** True when the post has run as a boosted ad. */
+  /** True when the post was promoted as a paid ad. */
   boosted: boolean;
 }
 
@@ -411,6 +420,831 @@ export interface Embed {
   html: string;
 }
 
+export interface YouTubeChannel {
+  /** The UC… channel id (stable; the handle can change). */
+  id: string;
+  /** "@name", when the channel has one. */
+  handle: string | null;
+  title: string;
+  description?: string | null;
+  url: string;
+  /** The day the channel joined YouTube. */
+  created_at?: string | null;
+  country?: string | null;
+  keywords?: string | null;
+  avatar_url?: string | null;
+  banner_url?: string | null;
+  counts: {
+    /** Rounded by YouTube for large channels; null when hidden or unknown. */
+    subscribers: number | null;
+    views: number | null;
+    videos: number | null;
+  };
+  subscribers_hidden?: boolean;
+  avg_views_per_video?: number | null;
+}
+
+export interface YouTubeVideo {
+  /** 11-character video id. */
+  id: string;
+  url: string;
+  title: string;
+  description?: string | null;
+  published_at?: string | null;
+  /** "9 days ago", when that is all YouTube shows (published_at is then null). */
+  published_text?: string | null;
+  channel?: {
+    id: string | null;
+    title: string | null;
+  };
+  thumbnail_url?: string | null;
+  duration_seconds?: number | null;
+  /** true = a Short, false = a long-form video, null = up to 3 minutes long and not known to be a Short. */
+  is_short: boolean | null;
+  tags?: Array<string>;
+  category_id?: string | null;
+  /** null = unknown (never a guessed 0). */
+  counts: {
+    views: number | null;
+    likes: number | null;
+    comments: number | null;
+  };
+  /** (likes + comments) / views, in percent. */
+  engagement_rate?: number | null;
+  /** Playlist routes: 1-based position. */
+  position?: number;
+}
+
+export interface YouTubeComment {
+  id: string;
+  text: string;
+  author: {
+    handle: string | null;
+    channel_id: string | null;
+    url: string | null;
+  };
+  /** Relative time as YouTube shows it ("7 years ago"); YouTube gives no exact timestamp on comments. */
+  published_text: string | null;
+  is_edited: boolean;
+  /** As shown by YouTube: rounded for large numbers. */
+  like_count: number | null;
+  like_text: string | null;
+  reply_count: number | null;
+  is_pinned: boolean | null;
+  is_hearted: boolean | null;
+  is_creator: boolean | null;
+  is_verified: boolean | null;
+  /** Comments route only: pass it as cursor to the replies route. null when the comment has no replies, or when they cannot be opened. */
+  replies_cursor: string | null;
+}
+
+export interface YouTubeTranscript {
+  video_id: string;
+  title: string | null;
+  channel: string | null;
+  duration_seconds: number | null;
+  language: string | null;
+  is_auto_generated: boolean | null;
+  languages: Array<{
+    code: string;
+    name: string;
+    is_auto_generated: boolean;
+  }>;
+  text: string;
+  segments: Array<{
+    start: number;
+    duration: number;
+    end: number;
+    text: string;
+  }>;
+}
+
+export interface YouTubeSearchResult {
+  type: 'video' | 'channel' | 'playlist';
+  position: number | null;
+  /** Video id, UC… channel id or playlist id, by type. */
+  id: string;
+  url: string;
+  title: string;
+  description: string | null;
+  published_at: string | null;
+  /** "9 days ago", when that is all YouTube shows (published_at is then null). */
+  published_text: string | null;
+  channel: {
+    id: string | null;
+    title: string | null;
+  };
+  thumbnail_url: string | null;
+  /** Channel results only. Rounded by YouTube; null when not shown. */
+  subscriber_count: number | null;
+}
+
+export interface RedditSubreddit {
+  /** The subreddit name, without r/. */
+  name: string;
+  /** Without the t5_ prefix. */
+  id?: string | null;
+  url: string;
+  description?: string | null;
+  /** Unique visitors in the last week, as Reddit shows it. */
+  weekly_visitors?: number | null;
+  /** Posts and comments in the last week, as Reddit shows it. */
+  weekly_contributions?: number | null;
+}
+
+export interface RedditUser {
+  /** Without u/. */
+  username: string;
+  url: string;
+  post_karma?: number | null;
+  comment_karma?: number | null;
+  /** post_karma + comment_karma, when both are known. */
+  total_karma?: number | null;
+  /** Cake day: when the account was created. */
+  created_at?: string | null;
+  avatar_url?: string | null;
+}
+
+export interface RedditPost {
+  /** Base36 post id, without the t3_ prefix. */
+  id: string;
+  /** The post on reddit.com. */
+  url: string;
+  title: string;
+  /** Body of a text post. */
+  text?: string | null;
+  author?: {
+    /** Without u/; "[deleted]" for a deleted account. */
+    username: string | null;
+    /** Without the t2_ prefix. */
+    id: string | null;
+    avatar_url: string | null;
+  };
+  subreddit?: {
+    /** Without r/. */
+    name: string | null;
+    /** Without the t5_ prefix. */
+    id: string | null;
+  };
+  created_at?: string | null;
+  score?: number | null;
+  upvote_ratio?: number | null;
+  comment_count?: number | null;
+  award_count?: number | null;
+  post_type?: ('link' | 'text' | 'image' | 'gallery' | 'video' | null) | null;
+  /** Where a link post points, off Reddit. */
+  link_url?: string | null;
+  domain?: string | null;
+  language?: string | null;
+  flair?: {
+    text: string | null;
+    background_color: string | null;
+  } | null;
+  media?: {
+    type: string | null;
+    url: string | null;
+    hls_url: string | null;
+  } | null;
+  thumbnail_url?: string | null;
+  is_nsfw?: boolean;
+  is_stickied?: boolean;
+  is_locked?: boolean;
+  is_archived?: boolean;
+}
+
+export interface RedditComment {
+  /** Without the t1_ prefix. */
+  id: string;
+  post_id: string;
+  /** The comment this one replies to; null at the top level. */
+  parent_id?: string | null;
+  /** 0 = top level. */
+  depth: number;
+  url?: string | null;
+  text: string;
+  author?: {
+    username: string | null;
+  };
+  created_at?: string | null;
+  score?: number | null;
+  award_count?: number | null;
+}
+
+export interface RedditSearchResult {
+  position?: number | null;
+  /** Base36 post id. */
+  id: string;
+  url: string;
+  title: string;
+  author?: {
+    username: string | null;
+  };
+  subreddit?: {
+    /** Without r/. */
+    name: string | null;
+    /** Without the t5_ prefix. */
+    id: string | null;
+  };
+  is_nsfw?: boolean | null;
+  is_spoiler?: boolean | null;
+  is_quarantined?: boolean | null;
+}
+
+export interface XUser {
+  id: string;
+  username: string;
+  name?: string | null;
+  url: string;
+  bio?: string | null;
+  created_at?: string | null;
+  location?: string | null;
+  website?: string | null;
+  avatar_url?: string | null;
+  banner_url?: string | null;
+  is_verified?: boolean;
+  /** "Government" or "Business"; null for everyone else. */
+  verified_type?: string | null;
+  is_protected?: boolean | null;
+  counts: {
+    followers: number | null;
+    following: number | null;
+    posts: number | null;
+    media: number | null;
+    likes: number | null;
+  };
+}
+
+export interface XPost {
+  id: string;
+  url: string;
+  text: string;
+  created_at?: string | null;
+  lang?: string | null;
+  author: {
+    id: string;
+    username: string;
+    name: string | null;
+    avatar_url: string | null;
+    is_verified: boolean;
+  };
+  conversation_id?: string | null;
+  /** The post this one replies to. */
+  reply_to_id?: string | null;
+  is_pinned?: boolean;
+  is_repost?: boolean;
+  counts: {
+    likes: number | null;
+    replies: number | null;
+    reposts: number | null;
+    quotes: number | null;
+    bookmarks: number | null;
+    views: number | null;
+  };
+  media?: Array<{
+    /** photo, video or animated_gif. */
+    type: string;
+    url: string | null;
+    thumbnail_url: string | null;
+    width: number | null;
+    height: number | null;
+    duration_seconds: number | null;
+    alt_text: string | null;
+  }>;
+  links?: Array<string>;
+  hashtags?: Array<string>;
+  /** The original post of a repost (same fields). */
+  reposted_post?: Record<string, unknown> | null;
+  /** The quoted post (same fields). */
+  quoted_post?: Record<string, unknown> | null;
+}
+
+export interface TelegramPost {
+  /** The post's number in its channel. */
+  id: number;
+  url: string;
+  /** Empty for a post with media only. */
+  text: string;
+  published_at?: string | null;
+  /** Rounded as Telegram shows it (view_text). */
+  view_count?: number | null;
+  view_text?: string | null;
+  channel: {
+    username: string;
+    title: string | null;
+    description: string | null;
+  };
+}
+
+export interface BlueskyUser {
+  /** Stable id (the handle can change). */
+  did: string;
+  /** null when the handle no longer resolves. */
+  handle?: string | null;
+  name?: string | null;
+  url: string;
+  bio?: string | null;
+  avatar_url?: string | null;
+  counts: {
+    followers: number | null;
+    following: number | null;
+    posts: number | null;
+  };
+}
+
+export interface BlueskyPost {
+  /** at:// address of the post. */
+  uri: string;
+  url: string;
+  text: string;
+  created_at?: string | null;
+  author: {
+    did: string;
+    handle: string | null;
+    name: string | null;
+    avatar_url: string | null;
+  };
+  is_repost?: boolean;
+  counts: {
+    likes: number | null;
+    replies: number | null;
+    reposts: number | null;
+    quotes: number | null;
+  };
+}
+
+export interface PinterestUser {
+  id: string;
+  username: string;
+  name?: string | null;
+  url: string;
+  bio?: string | null;
+  website?: string | null;
+  avatar_url?: string | null;
+  created_at?: string | null;
+  counts: {
+    followers: number | null;
+    following: number | null;
+    boards: number | null;
+    pins: number | null;
+  };
+}
+
+export interface PinterestPin {
+  id: string;
+  url: string;
+  title?: string | null;
+  description?: string | null;
+  alt_text?: string | null;
+  /** Where the pin leads. */
+  link?: string | null;
+  created_at?: string | null;
+  is_video?: boolean | null;
+  image: {
+    /** Full size. */
+    url: string | null;
+    thumbnail_url: string | null;
+    width: number | null;
+    height: number | null;
+    dominant_color: string | null;
+  };
+  author?: {
+    username: string | null;
+    url: string | null;
+  };
+  board?: string | null;
+}
+
+export interface ThreadsUser {
+  id: string;
+  username: string;
+  name?: string | null;
+  url: string;
+  bio?: string | null;
+  avatar_url?: string | null;
+  is_verified?: boolean | null;
+  is_private?: boolean | null;
+  links?: Array<string>;
+  counts: {
+    followers: number | null;
+  };
+}
+
+export interface ThreadsUserResult {
+  id: string;
+  username: string;
+  name?: string | null;
+  url: string;
+  avatar_url?: string | null;
+  is_verified?: boolean | null;
+}
+
+export interface ThreadsPost {
+  id: string;
+  /** The short code in the post link. */
+  code: string;
+  url: string;
+  /** Empty when the post has no text. */
+  text: string;
+  published_at?: string | null;
+  /** Language Threads detected (ISO 639-1). */
+  lang?: string | null;
+  author: {
+    id: string | null;
+    username: string;
+    name: string | null;
+    avatar_url: string | null;
+    is_verified: boolean | null;
+  };
+  is_reply?: boolean | null;
+  /** The post this one replies to. */
+  reply_to_id?: string | null;
+  counts: {
+    likes: number | null;
+    replies: number | null;
+    reposts: number | null;
+    quotes: number | null;
+    shares: number | null;
+    /** Only on one post by link; null in lists. */
+    views: number | null;
+  };
+  media?: Array<{
+    /** photo or video. */
+    type: string;
+    /** The largest copy. */
+    url: string | null;
+    /** Cover image of a video; null for a photo. */
+    thumbnail_url: string | null;
+    width: number | null;
+    height: number | null;
+  }>;
+}
+
+export interface ThreadsPostThread {
+  id: string;
+  /** The short code in the post link. */
+  code: string;
+  url: string;
+  /** Empty when the post has no text. */
+  text: string;
+  published_at?: string | null;
+  /** Language Threads detected (ISO 639-1). */
+  lang?: string | null;
+  author: {
+    id: string | null;
+    username: string;
+    name: string | null;
+    avatar_url: string | null;
+    is_verified: boolean | null;
+  };
+  is_reply?: boolean | null;
+  /** The post this one replies to. */
+  reply_to_id?: string | null;
+  counts: {
+    likes: number | null;
+    replies: number | null;
+    reposts: number | null;
+    quotes: number | null;
+    shares: number | null;
+    /** Only on one post by link; null in lists. */
+    views: number | null;
+  };
+  media?: Array<{
+    /** photo or video. */
+    type: string;
+    /** The largest copy. */
+    url: string | null;
+    /** Cover image of a video; null for a photo. */
+    thumbnail_url: string | null;
+    width: number | null;
+    height: number | null;
+  }>;
+  /** The author's own follow-up posts in this thread (same fields as the post). */
+  thread_posts: Array<Record<string, unknown>>;
+  /** The replies Threads shows first, up to about 30 (same fields as the post). Not every reply: counts.replies has the total. */
+  top_replies: Array<Record<string, unknown>>;
+}
+
+export interface TwitchChannel {
+  id: string;
+  username: string;
+  display_name?: string | null;
+  url: string;
+  bio?: string | null;
+  created_at?: string | null;
+  avatar_url?: string | null;
+  banner_url?: string | null;
+  /** The picture shown while the channel is offline. */
+  offline_image_url?: string | null;
+  /** The channel color, "#RRGGBB". */
+  color?: string | null;
+  is_partner?: boolean | null;
+  counts: {
+    followers: number | null;
+  };
+  is_live?: boolean | null;
+  /** The stream on air now; null when offline. */
+  stream?: {
+    id: string | null;
+    title: string | null;
+    game: string | null;
+    viewers: number | null;
+    started_at: string | null;
+  } | null;
+  /** The latest stream (the current one while live). */
+  last_stream?: {
+    title: string | null;
+    started_at: string | null;
+  } | null;
+  social_links: Array<string>;
+  /** The 10 latest past broadcasts (same fields as the videos route). */
+  recent_videos: Array<{
+    id: string;
+    url: string;
+    title: string | null;
+    /** archive (a past broadcast), highlight or upload. */
+    type: string | null;
+    published_at: string | null;
+    duration_seconds: number | null;
+    views: number | null;
+    /** null while a new video is still being processed. */
+    thumbnail_url: string | null;
+    /** null in the recent_videos of a channel. */
+    language: string | null;
+    game: {
+      id: string | null;
+      name: string;
+    } | null;
+    channel: {
+      id: string | null;
+      username: string;
+      display_name: string | null;
+    };
+  }>;
+  /** The 5 latest clips. */
+  recent_clips: Array<{
+    /** The clip slug: clips.twitch.tv/{id}. */
+    id: string;
+    url: string;
+    title: string | null;
+    created_at: string | null;
+    duration_seconds: number | null;
+    views: number | null;
+    thumbnail_url: string | null;
+    game: string | null;
+  }>;
+  /** Up to 10 clips the channel features, most viewed first. Empty for some channels. */
+  top_clips: Array<{
+    /** The clip slug: clips.twitch.tv/{id}. */
+    id: string;
+    url: string;
+    title: string | null;
+    created_at: string | null;
+    duration_seconds: number | null;
+    views: number | null;
+    thumbnail_url: string | null;
+    game: string | null;
+  }>;
+  similar_channels: Array<{
+    id: string | null;
+    username: string;
+    display_name: string | null;
+    url: string;
+    avatar_url: string | null;
+    /** Its stream on air now. */
+    stream: {
+      id: string | null;
+      viewers: number | null;
+      game: string | null;
+    } | null;
+  }>;
+}
+
+export interface TwitchVideo {
+  id: string;
+  url: string;
+  title?: string | null;
+  /** archive (a past broadcast), highlight or upload. */
+  type?: string | null;
+  published_at?: string | null;
+  duration_seconds?: number | null;
+  views?: number | null;
+  /** null while a new video is still being processed. */
+  thumbnail_url?: string | null;
+  /** null in the recent_videos of a channel. */
+  language?: string | null;
+  game?: {
+    id: string | null;
+    name: string;
+  } | null;
+  channel: {
+    id: string | null;
+    username: string;
+    display_name: string | null;
+  };
+}
+
+export interface SnapchatUser {
+  username: string;
+  name?: string | null;
+  url: string;
+  bio?: string | null;
+  website?: string | null;
+  avatar_url?: string | null;
+  category?: string | null;
+  created_at?: string | null;
+  counts: {
+    /** Rounded as Snapchat shows it; null when the account hides it. */
+    subscribers: number | null;
+  };
+  has_public_story?: boolean | null;
+  has_spotlight?: boolean | null;
+  has_highlights?: boolean | null;
+  related_accounts: Array<{
+    username: string;
+    name: string | null;
+    url: string;
+    avatar_url: string | null;
+    /** A Snap Star (verified creator). */
+    is_star: boolean;
+  }>;
+  /** Saved story highlights. null when Snapchat does not show them in this answer (even if has_highlights is true); [] when there are none. */
+  highlights?: (Array<{
+    id: string;
+    title: string | null;
+    thumbnail_url: string | null;
+    snaps: Array<{
+      id: string;
+      /** image or video. */
+      type: string | null;
+      media_url: string | null;
+      preview_url: string | null;
+    }>;
+  }>) | null;
+  /** Spotlight videos Snapchat shows on the profile (same fields as the Spotlight route). null when not shown in this answer. */
+  spotlights?: (Array<{
+    id: string;
+    url: string;
+    creator: {
+      username: string | null;
+      name: string | null;
+      url: string | null;
+    };
+    /** The title Snapchat gives it (on a profile only). */
+    title: string | null;
+    /** The creator's own text, when there is one. */
+    caption: string | null;
+    /** What happens in the video, as Snapchat describes it. */
+    description: string | null;
+    published_at: string | null;
+    thumbnail_url: string | null;
+    video_url: string | null;
+    width: number | null;
+    height: number | null;
+    counts: {
+      views: number | null;
+      /** null in the spotlights of a profile. */
+      likes: number | null;
+      comments: number | null;
+      shares: number | null;
+    };
+  }>) | null;
+}
+
+export interface SnapchatSpotlight {
+  id: string;
+  url: string;
+  creator: {
+    username: string | null;
+    name: string | null;
+    url: string | null;
+  };
+  /** The title Snapchat gives it (on a profile only). */
+  title?: string | null;
+  /** The creator's own text, when there is one. */
+  caption?: string | null;
+  /** What happens in the video, as Snapchat describes it. */
+  description?: string | null;
+  published_at?: string | null;
+  thumbnail_url?: string | null;
+  video_url?: string | null;
+  width?: number | null;
+  height?: number | null;
+  counts: {
+    views: number | null;
+    /** null in the spotlights of a profile. */
+    likes: number | null;
+    comments: number | null;
+    shares: number | null;
+  };
+}
+
+export interface FacebookProfile {
+  id: string;
+  page_id?: string | null;
+  /** "page" for a Page, "profile" for a person. */
+  type?: ('page' | 'profile' | null) | null;
+  name?: string | null;
+  username?: string | null;
+  url: string;
+  is_verified?: boolean | null;
+  category?: string | null;
+  bio?: string | null;
+  /** The lines of the intro box, as Facebook shows them. */
+  details: Array<string>;
+  website?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  price_range?: string | null;
+  services: Array<string>;
+  avatar_url?: string | null;
+  cover_url?: string | null;
+  created_on?: string | null;
+  /** Whether the Page runs ads right now. */
+  is_running_ads?: boolean | null;
+  counts: {
+    /** Rounded as Facebook shows it (followers_text). */
+    followers: number | null;
+    likes: number | null;
+    talking_about: number | null;
+  };
+  followers_text?: string | null;
+  likes_text?: string | null;
+  rating_text?: string | null;
+  review_count?: number | null;
+}
+
+export interface FacebookPage {
+  page_id: string;
+  name?: string | null;
+  username?: string | null;
+  url: string;
+  category?: string | null;
+  avatar_url?: string | null;
+  is_verified?: boolean | null;
+  counts: {
+    likes: number | null;
+  };
+  /** The Instagram account linked to the Page. */
+  instagram?: {
+    username: string;
+    followers: number | null;
+    is_verified: boolean | null;
+  } | null;
+}
+
+export interface SoundCloudUser {
+  id: string;
+  username: string;
+  name?: string | null;
+  full_name?: string | null;
+  url: string;
+  bio?: string | null;
+  city?: string | null;
+  /** ISO 3166 country code. */
+  country?: string | null;
+  avatar_url?: string | null;
+  banner_url?: string | null;
+  is_verified?: boolean | null;
+  /** Last change to the profile. */
+  updated_at?: string | null;
+  counts: {
+    followers: number | null;
+    following: number | null;
+    tracks: number | null;
+    playlists: number | null;
+    /** Tracks the account liked. */
+    likes: number | null;
+  };
+}
+
+export interface LinktreeUser {
+  id: string;
+  /** As the owner wrote it (case may differ from the link). */
+  username: string;
+  url: string;
+  name?: string | null;
+  bio?: string | null;
+  avatar_url?: string | null;
+  timezone?: string | null;
+  /** Categories the owner picked ("ecommerce", "creative"…). */
+  categories: Array<string>;
+  /** Public contact email, when the page shows one. */
+  email?: string | null;
+  /** In page order. Section headers are left out. */
+  links: Array<{
+    id: string;
+    /** Block type, lower case: "classic", "youtube_video", "commerce_product"… */
+    type?: string | null;
+    title?: string | null;
+    url?: string | null;
+  }>;
+  social_links: Array<{
+    platform: string;
+    url?: string | null;
+  }>;
+}
+
 export interface ResolveResult {
   type: 'user' | 'post' | 'story' | 'highlight' | 'hashtag' | 'place' | 'audio';
   id?: string | null;
@@ -440,7 +1274,12 @@ export type ApiErrorCode =
   | 'invalid_request'
   | 'invalid_cursor'
   | 'user_not_found'
+  | 'post_not_found'
+  | 'item_not_found'
+  | 'transcript_not_found'
   | 'private_account'
+  | 'video_unavailable'
+  | 'geo_restricted'
   | 'order_unavailable'
   | 'upstream_unavailable'
   | 'upstream_timeout'

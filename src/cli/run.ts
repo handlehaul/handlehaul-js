@@ -5,11 +5,12 @@
  *   handlehaul <platform> <command> [arg] [options]
  *   handlehaul tiktok profile nasa
  *   handlehaul instagram followers natgeo --pages 3
+ *   handlehaul reddit subreddit-posts python --sort top
  */
 import { HandleHaul } from '../client.js';
 import type { Query } from '../core.js';
 import { HandleHaulError } from '../errors.js';
-import { ROUTES, type RouteDef, type RouteParam } from '../generated/routes.js';
+import { PLATFORMS, ROUTES, type PlatformName, type RouteDef, type RouteParam } from '../generated/routes.js';
 import type { Page } from '../types.js';
 import { VERSION } from '../version.js';
 
@@ -20,8 +21,11 @@ export interface CliIO {
   stderr?: (text: string) => void;
 }
 
-const PLATFORMS: Record<string, 'instagram' | 'tiktok'> = { instagram: 'instagram', ig: 'instagram', tiktok: 'tiktok', tt: 'tiktok' };
-const TITLES = { instagram: 'Instagram', tiktok: 'TikTok', root: 'Account and utilities' } as const;
+const ALIASES: Record<string, PlatformName> = { ig: 'instagram', tt: 'tiktok', yt: 'youtube', twitter: 'x' };
+const platformOf = (word: string): PlatformName | undefined =>
+  PLATFORMS.find((p) => p.name === word.toLowerCase())?.name ?? (Object.hasOwn(ALIASES, word.toLowerCase()) ? ALIASES[word.toLowerCase()] : undefined);
+const aliasOf = (name: PlatformName) => Object.keys(ALIASES).find((a) => ALIASES[a] === name);
+const titleOf = (name: PlatformName) => PLATFORMS.find((p) => p.name === name)!.title;
 
 interface GlobalFlag {
   flag: string;
@@ -78,46 +82,65 @@ function listCommands(group: RouteDef['group']): string {
   return rows.map(([c, s]) => `  ${pad(c, width)}${s}`).join('\n');
 }
 
+/** One line per platform with its command names, wrapped. */
+function platformList(): string {
+  const width = Math.max(...PLATFORMS.map((p) => p.name.length)) + 2;
+  return PLATFORMS.map((p) => {
+    const lines: string[] = [];
+    let line = '';
+    for (const name of routesOf(p.name).map((r) => r.command)) {
+      if (line && line.length + name.length + 2 > 96 - width) {
+        lines.push(`${line},`);
+        line = name;
+      } else line = line ? `${line}, ${name}` : name;
+    }
+    lines.push(line);
+    return lines.map((l, i) => `  ${i === 0 ? pad(p.name, width) : ' '.repeat(width)}${l}`).join('\n');
+  }).join('\n');
+}
+
 function globalHelp(): string {
   const width = Math.max(...GLOBAL_FLAGS.map((f) => `--${f.flag}${f.value ? ` <${f.value}>` : ''}`.length)) + 2;
   const flags = GLOBAL_FLAGS.map((f) => `  ${pad(`--${f.flag}${f.value ? ` <${f.value}>` : ''}`, width)}${f.help}`).join('\n');
-  return `handlehaul ${VERSION}: public Instagram and TikTok data from the command line (https://handlehaul.com)
+  return `handlehaul ${VERSION}: public social media data from the command line (https://handlehaul.com)
 
 Usage
   handlehaul <platform> <command> [arg] [options]
   handlehaul account | status | resolve <url>
 
-Instagram (handlehaul instagram <command>, alias: ig)
-${listCommands('instagram')}
+Platforms and their commands
+${platformList()}
 
-TikTok (handlehaul tiktok <command>, alias: tt)
-${listCommands('tiktok')}
+  Short names: ${Object.entries(ALIASES).map(([a, p]) => `${a} = ${p}`).join(', ')}
 
-${TITLES.root}
+Account and utilities
 ${listCommands('root')}
 
 Options
 ${flags}
 
-Every route option is a flag too (e.g. --sort views, --strict-order, --type users, --lang en, --fresh).
-Run "handlehaul <platform> <command> --help" for a command's options.
+Every route option is a flag too (e.g. --sort views, --type users, --lang en, --fresh).
+Run "handlehaul <platform> --help" for what each command does, and
+"handlehaul <platform> <command> --help" for its options.
 
 Examples
   npx handlehaul tiktok profile nasa
-  npx handlehaul tiktok transcript https://www.tiktok.com/@nasa/video/7301234567890123456
+  npx handlehaul youtube transcript dQw4w9WgXcQ
   npx handlehaul instagram followers natgeo --pages 3
   npx handlehaul instagram following natgeo --limit 50 --jsonl
   npx handlehaul tiktok search "space shuttle" --type videos --region US
+  npx handlehaul reddit subreddit-posts python --sort top --time week --limit 50
   npx handlehaul account
 
 Output is JSON on stdout; errors are JSON on stderr with exit code 1 (2 for usage errors).
 Get an API key: https://api.handlehaul.com/signup · Docs: https://api.handlehaul.com/docs`;
 }
 
-function groupHelp(group: 'instagram' | 'tiktok'): string {
-  return `handlehaul ${group} <command> [arg] [options]
+function groupHelp(group: PlatformName): string {
+  const alias = aliasOf(group);
+  return `handlehaul ${group} <command> [arg] [options]${alias ? `   (short: handlehaul ${alias})` : ''}
 
-${TITLES[group]} commands
+${titleOf(group)} commands${PLATFORMS.find((p) => p.name === group)!.beta ? ' (beta)' : ''}
 ${listCommands(group)}
 
 Run "handlehaul ${group} <command> --help" for a command's options, "handlehaul --help" for global options.`;
@@ -132,7 +155,7 @@ function commandHelp(r: RouteDef): string {
   const lines = [`${commandLine(r)} [options]`, '', r.summary + (r.description ? `\n${r.description}` : ''), `GET /v1${r.path}`];
   const key = r.params.find((p) => p.name === r.key) ?? positionalFallback(r);
   if (key) lines.push('', 'Argument', `  <${key.name}>  ${key.description || (key.required ? 'Required.' : '')}`.trimEnd());
-  const opts = r.params.filter((p) => p !== key && p.in === 'query');
+  const opts = r.params.filter((p) => p !== key);
   if (opts.length) {
     const width = Math.max(...opts.map((p) => flagFor(p).length)) + 2;
     lines.push('', 'Options');
@@ -213,13 +236,13 @@ function toValue(p: RouteParam, v: string | true): string | number | boolean {
   return v;
 }
 
-function findRoute(positionals: string[]): { route?: RouteDef; rest: string[]; group?: 'instagram' | 'tiktok' } {
+function findRoute(positionals: string[]): { route?: RouteDef; rest: string[]; group?: PlatformName } {
   const [first, second, ...rest] = positionals;
-  const platform = first ? PLATFORMS[first.toLowerCase()] : undefined;
+  const platform = first ? platformOf(first) : undefined;
   if (platform) {
     if (!second) return { group: platform, rest: [] };
     const route = routesOf(platform).find((r) => r.command === second || r.name === second);
-    if (!route) throw new UsageError(`Unknown ${TITLES[platform]} command "${second}". Run "handlehaul ${platform} --help".`);
+    if (!route) throw new UsageError(`Unknown ${titleOf(platform)} command "${second}". Run "handlehaul ${platform} --help".`);
     return { route, rest, group: platform };
   }
   const route = routesOf('root').find((r) => r.command === first);
@@ -271,7 +294,7 @@ export async function run(argv: string[], io: CliIO = {}): Promise<number> {
     }
     for (const name of flags.keys()) {
       if (!known.has(name)) {
-        const opts = route.params.filter((p) => p.in === 'query' && p !== keyParam).map((p) => `--${kebab(p.name)}`);
+        const opts = route.params.filter((p) => p !== keyParam).map((p) => `--${kebab(p.name)}`);
         throw new UsageError(`Unknown option --${name} for "${commandLine(route)}".${opts.length ? ` Options: ${opts.join(', ')}.` : ''}`);
       }
     }
@@ -348,6 +371,7 @@ export async function run(argv: string[], io: CliIO = {}): Promise<number> {
     let last: Page<unknown> | undefined;
     let pageCount = 0;
     let credits = 0;
+    let truncated = false;
     const iter = route.paginated
       ? client.paginate<unknown>(path, query, { maxPages, limit, cursor: query.cursor as string | undefined }, route.auth)
       : (async function* () {
@@ -357,12 +381,15 @@ export async function run(argv: string[], io: CliIO = {}): Promise<number> {
       last = page;
       pageCount++;
       credits += Number(page.meta?.credits_charged ?? 0);
+      truncated ||= page.meta?.truncated === true;
       for (const item of page.data ?? []) {
         if (limit !== undefined && merged.length >= limit) break outer;
         merged.push(item);
         if (jsonl) out(JSON.stringify(item));
       }
     }
+    // Rows alone cannot say that the list ended early. meta.warning, when sent, already did.
+    if ((jsonl || dataOnly) && truncated && !last?.meta?.warning) err('warning: the list ended early (meta.truncated)');
     if (jsonl) return 0;
     if (dataOnly) {
       out(format(merged));
@@ -376,7 +403,7 @@ export async function run(argv: string[], io: CliIO = {}): Promise<number> {
       format({
         data: merged,
         pagination: last?.pagination ?? null,
-        meta: { ...(last?.meta ?? {}), pages: pageCount, credits_charged: credits },
+        meta: { ...(last?.meta ?? {}), ...(truncated ? { truncated } : {}), pages: pageCount, credits_charged: credits },
       }),
     );
     return 0;
