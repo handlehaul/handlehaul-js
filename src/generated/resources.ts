@@ -487,7 +487,7 @@ export class Instagram {
 
   /**
    * Followers of an account.
-   * Up to 25 accounts a page. 1 credit a page. The list can end long before the profile's follower count: check `meta.truncated`, and read the total from `counts.followers` on the profile.
+   * Up to 25 accounts a page. 2 credits a page. The list can end long before the profile's follower count: check `meta.truncated`, and read the total from `counts.followers` on the profile.
    *
    * `GET /v1/instagram/users/{user}/followers`
    *
@@ -499,7 +499,7 @@ export class Instagram {
 
   /**
    * Accounts an account follows.
-   * Up to about 200 accounts a page. 1 credit a page.
+   * Up to about 200 accounts a page. 2 credits a page.
    *
    * `GET /v1/instagram/users/{user}/following`
    *

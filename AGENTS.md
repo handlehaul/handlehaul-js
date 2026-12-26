@@ -19,7 +19,7 @@ const hh = new HandleHaul(); // reads process.env.HANDLEHAUL_API_KEY
 
 1. The API key is a server-side secret. Read it from `HANDLEHAUL_API_KEY`. Never put it in browser or mobile code, a `NEXT_PUBLIC_` or `VITE_` variable, the repository or logs. Browser code calls your own backend route, and that route calls HandleHaul.
 2. Do not build an open proxy. Expose only the endpoints the app needs and check the input (Instagram usernames: `/^[A-Za-z0-9._]{1,30}$/`).
-3. A successful call costs 1 credit, and each page of a list is a call. Fetch only the pages you need (`iterate(..., { limit })`) and store results the app reads again.
+3. A successful call costs 1 credit, 2 for a page of Instagram followers or following, and each page of a list is a call. Fetch only the pages you need (`iterate(..., { limit })`) and store results the app reads again.
 4. `hh_test_` keys return sample data and cost nothing. `hh_live_` keys return real data. The same code works with both. Never hard-code sample data.
 5. Store the `id` from profiles and list rows and send it next time. On Instagram and TikTok lists, a username that has to be looked up costs 1 extra credit.
 6. Public data only. Do not promise data from private accounts.

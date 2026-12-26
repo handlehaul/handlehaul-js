@@ -302,19 +302,19 @@ export interface Meta {
   request_id: string;
   cached: boolean;
   cache_age_seconds: number;
-  /** What this call cost: 1 credit, a following page included, 0 for sandbox keys and errors. */
+  /** What this call cost: 1 credit (2 for an Instagram followers or following page; accounts that paid before December 26, 2026 keep 1), 0 for sandbox keys and errors. */
   credits_charged: number;
   credits_remaining: number;
   /** Present when part of credits_charged paid for looking up a username. Send the numeric id to skip it. */
   lookup_credits?: number;
   /** Present on hh_test_ keys: sample data. */
   sandbox?: boolean;
-  /** Present when the integration does something unsafe, e.g. a live key sent from a browser. Read it. */
+  /** A sentence for a person to read, when something about this answer needs attention (a list that ended early, a live key sent from a browser). */
   warning?: string;
 }
 
 export interface ListMeta extends Meta {
-  /** Follow lists only. */
+  /** Follow lists only. "newest_first" when this page is known to be newest first, "unspecified" when it is not. No order is promised. */
   order?: 'newest_first' | 'unspecified';
   /** The profile hides this list; the page is empty, the list is not. */
   list_hidden?: boolean;
@@ -325,8 +325,8 @@ export interface ListMeta extends Meta {
 }
 
 export interface Account {
-  /** "payg" without a plan, otherwise the monthly plan: starter (27,000 credits a month), growth (135,000 credits a month), pro (330,000 credits a month). credits.plan_allowance = plan credits left, rollover included; plan credits are spent before prepaid credits. */
-  plan: 'payg' | 'starter' | 'growth' | 'pro';
+  /** "payg" without a plan, otherwise the monthly plan: starter (27,000 credits a month), growth (135,000 credits a month), pro (330,000 credits a month), business (750,000 credits a month). credits.plan_allowance = plan credits left, rollover included; plan credits are spent before prepaid credits. */
+  plan: 'payg' | 'starter' | 'growth' | 'pro' | 'business';
   credits: {
     total: number;
     plan_allowance: number;
@@ -352,10 +352,20 @@ export interface ErrorBody {
   };
   error: {
     code: 'missing_api_key' | 'invalid_api_key' | 'too_many_bad_keys' | 'account_suspended' | 'account_closed' | 'account_rejected' | 'account_not_approved' | 'promo_limit' | 'insufficient_credits' | 'key_quota_exceeded' | 'rate_limited' | 'promo_rate_limited' | 'concurrency_limited' | 'ip_not_allowed' | 'purchase_locked' | 'invalid_request' | 'invalid_cursor' | 'user_not_found' | 'post_not_found' | 'item_not_found' | 'transcript_not_found' | 'private_account' | 'video_unavailable' | 'geo_restricted' | 'order_unavailable' | 'upstream_unavailable' | 'upstream_timeout' | 'platform_disabled' | 'service_busy' | 'not_found' | 'unauthorized' | 'forbidden' | 'internal_error';
+    /** What happened and what to do. The wording can change: branch on code. */
     message: string;
     request_id: string | null;
     docs?: string;
+    /** On 402: buy_url (where to add credits) and free_call_limits. */
     details?: Record<string, unknown>;
+    /** The docs entry for this code. */
+    doc_url: string;
+    /** True when the same request can work later (wait for Retry-After). False when something has to change first. */
+    retryable: boolean;
+    /** On 400: the parameter that is wrong, when one is. */
+    param?: string;
+    /** On 400: the values param takes. For an unknown parameter, the parameters this endpoint takes. */
+    allowed?: Array<string>;
   };
 }
 
