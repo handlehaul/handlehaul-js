@@ -107,7 +107,7 @@ await hh.tiktok.transcript(videos[0].id);
 
 [All methods](api.md). For a route that is newer than your SDK version, use `hh.get('/path', query)` and `hh.paginate('/path', query)`.
 
-Accounts can be named by handle or id. On Instagram lists, a username we have to look up costs 1 extra credit, so store the `id` and send it next time. `meta.credits_charged` has the cost of every call. [Prices](https://handlehaul.com/pricing).
+Accounts can be named by handle or id. On Instagram and TikTok lists, a username we have to look up costs 1 extra credit, so store the `id` and send it next time. `meta.credits_charged` has the cost of every call. [Prices](https://handlehaul.com/pricing).
 
 ## CLI
 
