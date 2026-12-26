@@ -6,14 +6,14 @@
  * Instagram does not share follow dates, so we save the follower ids to a file
  * and compare on the next run (run it on a schedule, e.g. daily).
  * The list does not promise an order, so this reads the whole list each time:
- * 1 credit per 25 followers.
+ * 2 credits per 25 followers.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { HandleHaul } from 'handlehaul';
 
 const username = process.argv[2] ?? 'natgeo';
 const snapshotFile = `${username}-follower-ids.json`;
-const MAX = 5000; // stop here (200 credits). Raise it for larger accounts.
+const MAX = 5000; // stop here (400 credits). Raise it for larger accounts.
 const hh = new HandleHaul();
 
 const now = new Map<string, string>(); // id -> username (ids never change)
