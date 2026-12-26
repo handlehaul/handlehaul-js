@@ -238,6 +238,25 @@ describe('pagination', () => {
     expect(m.calls.map((c) => c.url.search)).toEqual(['?sort=views', '?sort=views&cursor=c2']);
   });
 
+  it('stops when a page hands back the cursor it was asked for', async () => {
+    const m = mockFetch(json(page(1, 2, 'c2')), json(page(3, 2, 'c2')));
+    const hh = new HandleHaul({ apiKey: 'kd_live_x', fetch: m.fetch });
+    const rows = [];
+    for await (const r of hh.instagram.followers.iterate('natgeo')) rows.push(r);
+    expect(rows).toHaveLength(4);
+    expect(m.calls).toHaveLength(2);
+  });
+
+  it('stops when has_more is false, and passes meta.truncated through', async () => {
+    const last = { data: [], pagination: { next_cursor: 'c2', has_more: false }, meta: meta({ truncated: true }) };
+    const m = mockFetch(json(last));
+    const hh = new HandleHaul({ apiKey: 'kd_live_x', fetch: m.fetch });
+    const seen = [];
+    for await (const p of hh.instagram.followers.pages('natgeo')) seen.push(p.meta.truncated);
+    expect(seen).toEqual([true]);
+    expect(m.calls).toHaveLength(1);
+  });
+
   it('keyless lists iterate too', async () => {
     const m = mockFetch(json({ data: [{ id: '1' }, { id: '2' }], pagination: { next_cursor: null, has_more: false }, meta: meta() }));
     const ids = [];
@@ -322,6 +341,57 @@ describe('errors', () => {
       expect(m.calls).toHaveLength(1);
     });
   }
+
+  it('passes doc_url, retryable, param and allowed through when the API sends them', async () => {
+    const extra = { doc_url: 'https://api.handlehaul.com/docs/errors#invalid_request', retryable: false, param: 'sort', allowed: ['top', 'new'] };
+    const body = errorBody('invalid_request', 'sort must be one of: top, new.');
+    const m = mockFetch(json({ ...body, error: { ...body.error, ...extra } }, 400));
+    const err = await new HandleHaul({ apiKey: 'kd_live_x', fetch: m.fetch }).youtube.videoComments('dQw4w9WgXcQ').catch((e) => e);
+    expect(err).toBeInstanceOf(InvalidRequestError);
+    expect(err).toMatchObject({ docUrl: extra.doc_url, retryable: false, param: 'sort', allowed: ['top', 'new'] });
+    expect(err.toJSON()).toMatchObject(extra);
+  });
+
+  it('leaves them undefined when the API does not send them', async () => {
+    const m = mockFetch(json(errorBody('invalid_request'), 400));
+    const err = await new HandleHaul({ apiKey: 'kd_live_x', fetch: m.fetch }).x.profile('jack').catch((e) => e);
+    expect([err.docUrl, err.retryable, err.param, err.allowed]).toEqual([undefined, undefined, undefined, undefined]);
+    expect(Object.keys(err.toJSON())).not.toContain('retryable');
+  });
+
+  it('never retries a 4xx other than 429, and respects retryable: false', async () => {
+    for (const [status, code, retryable] of [[404, 'user_not_found', true], [408, 'invalid_request', true], [503, 'service_busy', false]] as const) {
+      const body = errorBody(code);
+      const m = mockFetch(json({ ...body, error: { ...body.error, retryable } }, status));
+      await new HandleHaul({ apiKey: 'kd_live_x', fetch: m.fetch }).tiktok.profile('nasa').catch((e) => e);
+      expect(m.calls, `${status}`).toHaveLength(1);
+    }
+  });
+
+  for (const [status, code] of [
+    [502, 'upstream_unavailable'],
+    [503, 'service_busy'],
+    [504, 'upstream_timeout'],
+  ] as const) {
+    it(`a ${status} with an HTML body is a ServerError (${code})`, async () => {
+      const m = mockFetch(new Response('<html>Bad gateway</html>', { status, headers: { 'content-type': 'text/html' } }));
+      const err = await new HandleHaul({ apiKey: 'kd_live_x', fetch: m.fetch, maxRetries: 0 }).reddit.profile('spez').catch((e) => e);
+      expect(err).toBeInstanceOf(ServerError);
+      expect(err).toMatchObject({ status, code });
+      expect(err.message).toContain(`HTTP ${status}`);
+      expect(err.message).not.toContain('<html>');
+    });
+  }
+
+  it('names a missing path option instead of calling the API', async () => {
+    const m = mockFetch(json({}));
+    const hh = new HandleHaul({ apiKey: 'kd_live_x', fetch: m.fetch });
+    const a = await hh.reddit.postComments('abc', {} as never).catch((e) => e);
+    const b = await (hh.youtube.commentReplies as unknown as (k: string) => Promise<{ param?: string }>)('abc').catch((e) => e);
+    expect(a).toBeInstanceOf(InvalidRequestError);
+    expect([a.param, b.param]).toEqual(['subreddit', 'video']);
+    expect(m.calls).toHaveLength(0);
+  });
 
   it('does not wait longer than maxRetryAfter', async () => {
     const m = mockFetch(json(errorBody('rate_limited'), 429, { 'retry-after': '120' }));

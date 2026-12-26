@@ -1,30 +1,29 @@
 # handlehaul (npm)
 
-> Official JavaScript/TypeScript SDK and CLI for the HandleHaul API, one API for public social media data. Typed methods for Instagram and TikTok: profiles, followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search (63 routes with account and status). YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree are in beta and reachable with `hh.get()` / `hh.paginate()`. Zero dependencies, Node 18+, Bun, Deno, edge runtimes.
+> Official JavaScript and TypeScript SDK and CLI for the HandleHaul API: public social media data as JSON. Typed methods for Instagram, TikTok, YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree. No dependencies. Node 18+, Bun, Deno and edge runtimes.
 
-Install: `npm install handlehaul`. Auth: API key in the `HANDLEHAUL_API_KEY` environment variable (server-side only). `hh_test_` keys return sample data and cost nothing.
+Install: `npm install handlehaul`. Auth: API key in the `HANDLEHAUL_API_KEY` environment variable, on the server only. `hh_test_` keys return sample data and cost nothing.
 
 ```ts
 import { HandleHaul } from 'handlehaul';
 const hh = new HandleHaul();
-const { data } = await hh.instagram.following('natgeo'); // about 200 a page; no order promised
-const { data: tiktok } = await hh.tiktok.profile('nasa');
+const { data } = await hh.instagram.profile('natgeo');
+const { data: transcript } = await hh.youtube.transcript('dQw4w9WgXcQ');
 for await (const u of hh.instagram.followers.iterate('natgeo', { limit: 100 })) console.log(u.username);
 ```
 
-New in 0.2.0: `hh.instagram.searchFollowing(user, { q })`, `postLikersAll(post)` (up to about 100 likers in one call; `meta.truncated` says when it is partial), `searchPosts(q)`, `embed(url)`, `longform(user)`, `postInsights(post)`, `addYoursTemplate(template)`, `addYoursParticipants(template)`, `addYoursStories(template, { userIds })`, and `related(user, { withPosts: true })`.
-
-CLI: `npx handlehaul tiktok profile nasa`, `npx handlehaul tiktok transcript <url>`, `npx handlehaul instagram followers natgeo --pages 3`.
+CLI: `npx handlehaul tiktok profile nasa`, `npx handlehaul youtube transcript <video>`, `npx handlehaul instagram followers natgeo --pages 3`.
 
 ## Docs
 
-- [README](https://github.com/handlehaul/handlehaul-js#readme): install, quickstart, pagination, errors, CLI, all methods
+- [All methods](https://github.com/handlehaul/handlehaul-js/blob/main/api.md)
+- [README](https://github.com/handlehaul/handlehaul-js#readme): errors, retries, paging, CLI
 - [AGENTS.md](https://github.com/handlehaul/handlehaul-js/blob/main/AGENTS.md): rules for coding agents
 - [HandleHaul API docs](https://api.handlehaul.com/docs)
 - [API reference](https://api.handlehaul.com/docs/reference)
 - [OpenAPI 3.1](https://api.handlehaul.com/openapi.json)
 - [All API docs as one file](https://api.handlehaul.com/llms-full.txt)
-- [Pricing](https://handlehaul.com/pricing): 1 credit per successful call (+1 when a username must be looked up on a user list); failed calls and 429s are free. Plans, or pay as you go from $20
+- [Pricing](https://handlehaul.com/pricing)
 - [MCP server](https://api.handlehaul.com/docs/mcp)
 
 ## Examples

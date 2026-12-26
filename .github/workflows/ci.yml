@@ -23,6 +23,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      # The generated files must match the committed spec.
+      - run: npm run generate && git diff --exit-code -- src/generated api.md
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
@@ -44,7 +46,7 @@ jobs:
         with:
           node-version: 18
       - run: |
-          node -e "const { HandleHaul, ROUTES } = require('./dist/index.cjs'); if (ROUTES.length !== 63 || !new HandleHaul({ apiKey: 'kd_test_x' }).tiktok) process.exit(1)"
+          node -e "const { HandleHaul, ROUTES } = require('./dist/index.cjs'); if (ROUTES.length < 98 || !new HandleHaul({ apiKey: 'kd_test_x' }).youtube) process.exit(1)"
       - run: |
           node --input-type=module -e "import { HandleHaul } from './dist/index.js'; new HandleHaul({ apiKey: 'kd_test_x' });"
       - run: node dist/cli.js --help > /dev/null

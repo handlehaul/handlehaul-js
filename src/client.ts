@@ -1,31 +1,19 @@
-import type { HandleHaulOptions } from './core.js';
-import { HandleHaulRoot, Instagram, TikTok } from './generated/resources.js';
+import { HandleHaulPlatforms } from './generated/resources.js';
 
 /**
- * Official client for the HandleHaul API: public Instagram and TikTok data as JSON.
+ * Official client for the HandleHaul API: public social media data as JSON.
  *
  * ```ts
  * import { HandleHaul } from 'handlehaul';
  *
  * const hh = new HandleHaul(); // reads HANDLEHAUL_API_KEY
- * const { data } = await hh.instagram.following('natgeo');
- * console.log(data[0].username); // an account @natgeo follows
+ * const { data } = await hh.instagram.profile('natgeo');
+ * console.log(data.counts.followers);
  *
- * const { data: tiktok } = await hh.tiktok.profile('nasa');
- * console.log(tiktok.counts.followers);
+ * const { data: channel } = await hh.youtube.channel('@nasa');
+ * console.log(channel.title);
  * ```
  */
-export class HandleHaul extends HandleHaulRoot {
-  /** Instagram: profiles, followers and following, posts, reels, stories, comments, hashtags, places, audio, search. */
-  readonly instagram: Instagram;
-  /** TikTok: profiles, posts, followers and following, comments, transcripts, sounds, hashtags, search. */
-  readonly tiktok: TikTok;
-
-  constructor(options: HandleHaulOptions = {}) {
-    super(options);
-    this.instagram = new Instagram(this);
-    this.tiktok = new TikTok(this);
-  }
-}
+export class HandleHaul extends HandleHaulPlatforms {}
 
 export default HandleHaul;

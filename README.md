@@ -1,393 +1,140 @@
 <a href="https://handlehaul.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/handlehaul/handlehaul-js/main/.github/assets/logo-on-dark.png"><img src="https://raw.githubusercontent.com/handlehaul/handlehaul-js/main/.github/assets/logo.png" alt="HandleHaul" width="233" height="48"></picture></a>
 
-# handlehaul
-
-[![npm](https://img.shields.io/npm/v/handlehaul.svg?color=0A0A0A)](https://www.npmjs.com/package/handlehaul)
-[![CI](https://github.com/handlehaul/handlehaul-js/actions/workflows/ci.yml/badge.svg)](https://github.com/handlehaul/handlehaul-js/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-0A0A0A.svg)](LICENSE)
-
-The official JavaScript/TypeScript SDK and CLI for the [HandleHaul API](https://handlehaul.com), one API for public social media data. Give it a handle and it returns clean JSON: Instagram and TikTok profiles, followers and following, posts, reels, long-form videos, stories, Add Yours, comments, likers, post insights, hashtags, places, audio, TikTok transcripts and search.
-
-The API covers 14 platforms with 95 endpoints. Instagram (41) and TikTok (19) are generally available; YouTube, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud and Linktree are in beta. This SDK has typed methods for Instagram and TikTok; call the beta platforms (and any route newer than your SDK version) with `hh.get()` and `hh.paginate()`, as shown in [Other platforms (beta)](#other-platforms-beta).
-
-- **Typed methods:** 63 routes (Instagram, TikTok, account and status), generated from the [OpenAPI spec](https://api.handlehaul.com/openapi.json), with full TypeScript types for parameters and responses.
-- **Zero dependencies:** uses the global `fetch`. Node 18+, Bun, Deno, Cloudflare Workers, Vercel Edge. ESM and CommonJS.
-- **Batteries included:** async iterators for cursor pagination, retries on `429`/`5xx` that respect `Retry-After`, timeouts, typed errors, and what each call cost in `meta`.
-- **A CLI in the same package:** `npx handlehaul tiktok profile nasa`.
-- **Public data only.** Private accounts answer `403 private_account`, and that call is free.
-
-## Install
+The official JavaScript and TypeScript SDK and CLI for the [HandleHaul API](https://handlehaul.com): public social media data as JSON, from 14 platforms.
 
 ```bash
 npm install handlehaul
-# or: pnpm add handlehaul / yarn add handlehaul / bun add handlehaul
 ```
-
-Get an API key at [api.handlehaul.com/signup](https://api.handlehaul.com/signup) (email code or Google) and set it as `HANDLEHAUL_API_KEY` on your server. Sandbox keys (`hh_test_...`) return realistic sample data at no cost.
-
-## Quickstart
 
 ```ts
 import { HandleHaul } from 'handlehaul';
 
-const hh = new HandleHaul(); // reads process.env.HANDLEHAUL_API_KEY
-const { data } = await hh.instagram.following('natgeo');
-console.log(data[0].username); // an account @natgeo follows
+const hh = new HandleHaul(); // reads HANDLEHAUL_API_KEY
+const { data } = await hh.instagram.profile('natgeo');
+console.log(data.username, data.counts);
+// natgeo { followers: 34026, following: 426, posts: 56 }  (sample data, from a test key)
 ```
 
-TikTok works the same way:
+Every method returns the JSON the API sends: `data`, `meta`, and `pagination` on lists.
 
-```ts
-const { data: profile } = await hh.tiktok.profile('nasa');
-console.log(profile.nickname, profile.counts.followers);
-
-const { data: transcript } = await hh.tiktok.transcript('https://www.tiktok.com/@nasa/video/7301234567890123456');
-console.log(transcript.available ? transcript.text : 'no captions');
-```
-
-CommonJS: `const { HandleHaul } = require('handlehaul');`
-
-## Instagram
-
-`hh.instagram` covers profiles, follow lists, content, engagement and discovery. `user` is a username (`"natgeo"`, `"@natgeo"`) or a numeric id (`"787132"`). Ids are cheapest: a username that has to be looked up costs 1 extra credit (`meta.lookup_credits`), so store the `id` from any profile or list row and send it next time. For an all-digit username write `@12345` or pass `{ by: 'username' }`.
-
-```ts
-// Profiles
-const { data: profile } = await hh.instagram.profile('natgeo');        // includes the numeric id and counts
-await hh.instagram.accountDetails(profile.id);                          // joined date, country, username changes
-
-// Followers and following
-const { data: followers, meta } = await hh.instagram.followers('natgeo'); // 25 a page
-const { data: following } = await hh.instagram.following('natgeo');       // about 200 a page
-console.log(meta.order); // "newest_first" or "unspecified"
-await hh.instagram.searchFollowing('natgeo', { q: 'nasa' });             // does @natgeo follow @nasa?
-
-// Content
-await hh.instagram.posts('natgeo');
-await hh.instagram.reels('natgeo', { sort: 'views' });
-await hh.instagram.stories('natgeo');
-await hh.instagram.highlights('natgeo');
-await hh.instagram.tagged('natgeo');
-await hh.instagram.longform('natgeo');                                   // long-form "Features" episodes
-
-// Posts, comments and likers (shortcode, id or instagram.com URL)
-await hh.instagram.post('https://www.instagram.com/p/C0abc123/');
-await hh.instagram.postStats(['C0abc123', 'C0def456']);                 // up to 20 posts in one call
-await hh.instagram.postInsights('C0abc123');                             // likes, comments, created_at, boosted
-await hh.instagram.postComments('C0abc123', { sort: 'newest' });         // or 'top', 'verified'
-await hh.instagram.commentReplies('17890000000000000', { post: 'C0abc123' });
-const likers = await hh.instagram.postLikersAll('C0abc123');             // up to about 100 likers in one call
-console.log(likers.meta.truncated, likers.meta.like_count);              // true = partial, false = complete, null = likes hidden
-await hh.instagram.embed('https://www.instagram.com/reel/C0abc123/');    // oEmbed data, or where an instagram.com/s/ link points
-
-// Add Yours stickers (template_id comes from story.add_yours)
-await hh.instagram.addYoursTemplate('18012345678901234');
-const { data: joined } = await hh.instagram.addYoursParticipants('18012345678901234');
-await hh.instagram.addYoursStories('18012345678901234', { userIds: joined.slice(0, 20).map((u) => u.id) });
-
-// Discovery
-await hh.instagram.searchUsers('coffee');
-await hh.instagram.searchPosts('latte art');
-await hh.instagram.related('natgeo', { withPosts: true });              // similar accounts, each with recent_posts
-await hh.instagram.hashtagPosts('travel');
-await hh.instagram.searchPlaces({ lat: 48.8584, lng: 2.2945 });
-await hh.instagram.audioTrending();
-```
-
-Instagram shares no follow dates with anyone. To know *when* a follow happened, save the list on a schedule and compare ids: see [`examples/new-followers-diff.ts`](examples/new-followers-diff.ts). A row missing from one call is not an unfollow (a page can come back one row short); confirm over several calls. Follow lists do not promise an order: compare rows by `id`, not by position. `meta.order` says what order each page came in, `newest_first` or `unspecified`. If your product needs the latest follows first, [contact us](https://handlehaul.com/contact).
-
-## TikTok
-
-`hh.tiktok` takes a handle (with or without `@`), a numeric user id, or a `secUid` (fastest for list routes). Posts take an id or a `tiktok.com/@user/video/<id>` URL.
-
-```ts
-// Accounts
-await hh.tiktok.profile('nasa');
-await hh.tiktok.posts('nasa');            // newest first
-await hh.tiktok.followers('nasa');
-await hh.tiktok.following('nasa');
-await hh.tiktok.liked('nasa');            // when the liked list is public
-
-// Posts
-await hh.tiktok.post('7301234567890123456');
-await hh.tiktok.postComments('7301234567890123456');
-await hh.tiktok.transcript('7301234567890123456', { lang: 'en' });
-
-// Sounds, hashtags and search
-await hh.tiktok.music('7012345678901234567');
-await hh.tiktok.hashtagPosts('space');
-const { data: users } = await hh.tiktok.search('space', { type: 'users', region: 'US' }); // typed as TikTokUser[]
-```
-
-Every TikTok method accepts `raw: true` to get TikTok's own JSON in `data` instead of HandleHaul's fields (same price; `data` is then untyped).
-
-## Other platforms (beta)
-
-YouTube (8 endpoints), Reddit (5), X (3), Telegram (1), Bluesky (3), Pinterest (2), Threads (5), Twitch (2), Snapchat (2), Facebook (2), SoundCloud (1) and Linktree (1) are in beta. They use the same API key, the same `{ data, pagination, meta }` envelope and the same credits as Instagram and TikTok. Beta means the routes and fields are stable enough to build on, and fields may still be added. This SDK version has no typed methods for them: call them with `hh.get()` for one answer and `hh.paginate()` to walk a cursor. Both keep the SDK's auth, retries, timeouts and typed errors.
-
-```ts
-// One answer
-const { data: channel } = await hh.get<{ data: { title: string; counts: Record<string, number> } }>('/youtube/channels/@nasa');
-
-// Pages, walked lazily: stop iterating and no more (billed) calls are made
-for await (const page of hh.paginate('/youtube/search', { q: 'espresso', type: 'video' }, { maxPages: 2 })) {
-  console.log(page.data.length);
-}
-
-// Path segments that are links or contain "/" must be URL-encoded
-await hh.get(`/x/posts/${encodeURIComponent('https://x.com/nasa/status/1234567890')}`);
-await hh.get('/reddit/subreddits/python/posts', { sort: 'top', time: 'week', limit: 50 });
-await hh.get('/bluesky/users/nasa.bsky.social/posts');
-await hh.get('/threads/users/nasa/posts'); // the latest few posts, no cursor
-await hh.get('/facebook/search/pages', { q: 'nasa' });
-for await (const page of hh.paginate('/twitch/channels/nasa/videos', { sort: 'views' }, { maxPages: 2 })) {
-  console.log(page.data.length); // 20 videos a page
+```json
+{
+  "data": { "id": "87873026", "username": "natgeo", "is_private": false, "counts": { "followers": 34026, "following": 426, "posts": 56 } },
+  "meta": { "request_id": "req_...", "credits_charged": 0 }
 }
 ```
 
-A Threads or Facebook account that does not exist answers `502 upstream_unavailable` (a `ServerError`, retried like any 5xx before it is thrown), and a missing Snapchat profile answers `404`; neither is charged.
+(Shortened. The types list every field.) It has no dependencies and runs on Node 18+, Bun, Deno, Cloudflare Workers and Vercel Edge, as ESM or CommonJS.
 
-Routes, parameters and fields per platform: [YouTube](https://api.handlehaul.com/docs/youtube-api), [Reddit](https://api.handlehaul.com/docs/reddit-api), [X](https://api.handlehaul.com/docs/x-api), [Telegram](https://api.handlehaul.com/docs/telegram-api), [Bluesky](https://api.handlehaul.com/docs/bluesky-api), [Pinterest](https://api.handlehaul.com/docs/pinterest-api), [Threads](https://api.handlehaul.com/docs/threads-api), [Twitch](https://api.handlehaul.com/docs/twitch-api), [Snapchat](https://api.handlehaul.com/docs/snapchat-api), [Facebook](https://api.handlehaul.com/docs/facebook-api), [SoundCloud](https://api.handlehaul.com/docs/soundcloud-api), [Linktree](https://api.handlehaul.com/docs/linktree-api).
+## API key
 
-## Account and utilities
+Create a key at [api.handlehaul.com/signup](https://api.handlehaul.com/signup) and set it as `HANDLEHAUL_API_KEY`, or pass it: `new HandleHaul({ apiKey })`.
 
-```ts
-await hh.account();                                   // plan, credit balance, limits, this key's monthly use (free)
-await hh.status();                                    // service status (no key needed)
-await hh.resolve('https://www.instagram.com/reel/C0abc123/'); // Instagram URL -> type and ids (free)
-```
-
-## Pagination
-
-Every list method returns one page (`data`, `pagination`, `meta`). To walk the cursor, use `.iterate()` for items or `.pages()` for whole pages. Both fetch lazily, so breaking out of the loop stops further (billed) calls.
-
-```ts
-// 100 followers (4 pages of 25)
-for await (const user of hh.instagram.followers.iterate('natgeo', { limit: 100 })) {
-  console.log(user.position, user.username);
-}
-
-// Page by page, at most 3 pages
-for await (const page of hh.tiktok.posts.pages('nasa', { maxPages: 3 })) {
-  console.log(page.data.length, page.meta.credits_charged);
-}
-
-// Manual cursor
-const first = await hh.instagram.posts('natgeo');
-if (first.pagination.has_more) await hh.instagram.posts('natgeo', { cursor: first.pagination.next_cursor! });
-```
-
-Cursors are opaque and sealed: pass `pagination.next_cursor` back as-is, never build or edit one. For a route this SDK version has no method for (the beta platforms, or a newer route), `hh.get(path, query)` and `hh.paginate(path, query)` work on any `/v1` path.
+The key spends your credits, so keep it on your server. Never put it in browser or mobile code. [`examples/nextjs-route-handler`](examples/nextjs-route-handler) shows a safe route for a web app.
 
 ## Errors
 
-Every failure throws a `HandleHaulError` subclass with `status`, `code`, `message`, `requestId`, `details`, `docs` and `retryAfter`. Failed calls are never charged, and neither are rate-limit answers.
+A failed call throws a `HandleHaulError`. Failed calls are free.
 
 ```ts
-import { HandleHaul, HandleHaulError, PrivateAccountError, NotFoundError, InsufficientCreditsError, RateLimitError } from 'handlehaul';
+import { HandleHaulError, NotFoundError, PrivateAccountError } from 'handlehaul';
 
 try {
   await hh.instagram.followers('someone');
 } catch (err) {
-  if (err instanceof PrivateAccountError) {
-    // public accounts only
-  } else if (err instanceof NotFoundError) {
-    // no such account
-  } else if (err instanceof InsufficientCreditsError) {
-    // out of credits: buy a credit pack in the dashboard
-  } else if (err instanceof RateLimitError) {
-    // still limited after the automatic retries; err.retryAfter is in seconds
-  } else if (err instanceof HandleHaulError) {
-    console.error(err.status, err.code, err.message, err.requestId);
-  }
+  if (err instanceof PrivateAccountError) console.log('This account is private.');
+  else if (err instanceof NotFoundError) console.log('No such account.');
+  else if (err instanceof HandleHaulError) console.error(err.status, err.code, err.message, err.requestId);
+  else throw err;
 }
 ```
 
-| Class | HTTP | Codes |
+| Class | HTTP | What to do |
 |---|---|---|
-| `InvalidRequestError` | 400 | `invalid_request`, `invalid_cursor` |
-| `AuthenticationError` | 401 | `missing_api_key`, `invalid_api_key` |
-| `InsufficientCreditsError` | 402 | `insufficient_credits`, `promo_limit` |
-| `PermissionDeniedError` | 403 | `account_suspended`, `account_closed`, `account_rejected`, `account_not_approved`, `ip_not_allowed`, `purchase_locked` |
-| `PrivateAccountError` (extends `PermissionDeniedError`) | 403 | `private_account` |
-| `NotFoundError` | 404 | `user_not_found`, `not_found` |
-| `RateLimitError` | 429 | `rate_limited`, `promo_rate_limited`, `concurrency_limited`, `key_quota_exceeded`, `too_many_bad_keys` |
-| `ServerError` | 5xx | `upstream_unavailable`, `upstream_timeout`, `service_busy`, `order_unavailable`, `platform_disabled`, `internal_error` |
-| `HandleHaulConnectionError` | none | `connection_error` (network) |
-| `HandleHaulTimeoutError` | none | `timeout` |
+| `InvalidRequestError` | 400 | Fix the request. `err.param` and `err.allowed` name the parameter and its values when the API sends them |
+| `AuthenticationError` | 401 | Check the key |
+| `InsufficientCreditsError` | 402 | Add credits in the dashboard |
+| `PermissionDeniedError` | 403 | Read `err.code`: the account, the key or the item does not allow it |
+| `PrivateAccountError` | 403 | Public accounts only. Extends `PermissionDeniedError` |
+| `NotFoundError` | 404 | The account, post or item is not there |
+| `RateLimitError` | 429 | Slow down. `err.retryAfter` is in seconds |
+| `ServerError` | 5xx | Try again later. Also thrown when a 502, 503 or 504 has no JSON body |
+| `HandleHaulConnectionError`, `HandleHaulTimeoutError` | none | The network failed, or the call took too long |
 
-`err.code` is typed as the union of every code. Full list: [api.handlehaul.com/docs/errors](https://api.handlehaul.com/docs/errors).
+Every error has `status`, `code`, `message`, `requestId`, `details` and `docs`. `docUrl`, `retryable`, `param` and `allowed` are set when the API sends them. Branch on `code`, not on `message`: [all codes](https://api.handlehaul.com/docs/errors).
 
 ## Retries and timeouts
 
-`429`, `500`, `502`, `503`, `504`, network errors and timeouts are retried twice by default with exponential backoff and jitter. When the API sends `Retry-After`, the client waits that long (up to `maxRetryAfter`, 30 s by default). A monthly key cap (`key_quota_exceeded`), `too_many_bad_keys` and `platform_disabled` are not retried: waiting will not change them.
+`429`, `500`, `502`, `503`, `504`, network errors and timeouts are tried again twice, with a growing delay. When the API sends `Retry-After`, the client waits that long. If it asks for more than `maxRetryAfter` (30 seconds), the error is thrown at once. No other 4xx is retried.
 
 ```ts
-const hh = new HandleHaul({
-  apiKey: process.env.HANDLEHAUL_API_KEY, // default (HANDLEHAUL_KEY also works)
-  timeout: 30_000,                        // ms per attempt, default 60000
-  maxRetries: 3,                          // default 2
-});
-
-// Per call
-await hh.tiktok.profile('nasa', { timeout: 10_000, maxRetries: 0, signal: AbortSignal.timeout(15_000) });
+const hh = new HandleHaul({ timeout: 30_000, maxRetries: 3 }); // defaults: 60000 ms, 2
+await hh.tiktok.profile('nasa', { timeout: 10_000, maxRetries: 0 }); // for one call
 ```
 
-## Credits and meta
+Speed limits are per account, shared by all its keys. `await hh.account()` returns yours, with your balance, and is free.
 
-1 credit per successful call on every platform (plus 1 when a username has to be looked up on a user list); a following page of about 200 accounts is 1 credit too. Failed calls and `429`s are free. Every answer carries `meta`:
+## Paging
+
+A list method returns one page. `.iterate()` walks the rows and `.pages()` walks the pages. Both fetch a page only when you need it, and each page is one billed call.
 
 ```ts
-const { meta } = await hh.instagram.following('natgeo');
-meta.credits_charged;   // what this call cost
-meta.credits_remaining; // your balance
-meta.cached;            // true = served from cache
-meta.lookup_credits;    // present when a credit paid for looking up a username
-meta.order;             // "newest_first" | "unspecified" (follow lists)
-// postLikersAll() only: meta.truncated (true = partial, false = complete, null = the post hides its like count) and meta.like_count
-meta.request_id;        // quote it to support
+for await (const user of hh.instagram.followers.iterate('natgeo', { limit: 100 })) {
+  console.log(user.id, user.username);
+}
+
+for await (const page of hh.tiktok.posts.pages('nasa', { maxPages: 3 })) {
+  console.log(page.data.length, page.meta.credits_charged);
+}
 ```
 
-Pass `fresh: true` to skip the cache.
+- A list can end early. `limit` is a maximum, and `meta.truncated` is `true` when the API knows that rows are missing. For totals, read `counts` on the profile.
+- Follow lists do not promise an order. Compare rows by `id`. `meta.order` says how each page is sorted.
+- To page by hand, send `pagination.next_cursor` back as `cursor`, unchanged.
 
-Buy credits with a plan, or pay as you go from $20 at $2.50 per 1,000 calls with no plan needed ($2.00 per 1,000 for extra credits on a plan). Prepaid credits last 6 months from purchase, and unused plan credits roll over one month. Prices: [handlehaul.com/pricing](https://handlehaul.com/pricing).
+## Platforms
 
-## Sandbox keys
+`hh.instagram`, `hh.tiktok`, and in beta `hh.youtube`, `hh.reddit`, `hh.x`, `hh.telegram`, `hh.bluesky`, `hh.pinterest`, `hh.threads`, `hh.twitch`, `hh.snapchat`, `hh.facebook`, `hh.soundcloud` and `hh.linktree`. Beta platforms may get new fields.
 
-Keys that start with `hh_test_` return realistic, deterministic sample data in exactly the live schema, cost nothing and never fetch anything live. Use them in development and CI. Special usernames test your error handling: `private_anything` (403), `ghost_anything` (404), `hidden_anything` (empty list with `meta.list_hidden: true`). Code written against a test key works unchanged with an `hh_live_` key.
+```ts
+await hh.youtube.transcript('dQw4w9WgXcQ');
+await hh.reddit.subredditPosts('python', { sort: 'top', time: 'week' });
+await hh.x.posts('nasa');
 
-## Keep your key on the server
+const { data: videos } = await hh.tiktok.posts('nasa');
+await hh.tiktok.transcript(videos[0].id);
+```
 
-The API key is a secret that spends your credits. Call the API from your backend (a route handler, server action, worker or script), never from browser or mobile code. If a live key is used in a browser, this client logs a `console.warn`, and the API adds `meta.warning` to every answer (also passed to `console.warn`, or your own `onWarning` handler). See [`examples/nextjs-route-handler`](examples/nextjs-route-handler).
+[All methods](api.md). For a route that is newer than your SDK version, use `hh.get('/path', query)` and `hh.paginate('/path', query)`.
+
+Accounts can be named by handle or id. On Instagram and TikTok lists, a username we have to look up costs 1 extra credit, so store the `id` and send it next time. `meta.credits_charged` has the cost of every call. [Prices](https://handlehaul.com/pricing).
 
 ## CLI
 
-The package ships a `handlehaul` command. Every API route is a command, generated from the same route table as the SDK.
+Every method is also a command. Output is JSON.
 
 ```bash
-export HANDLEHAUL_API_KEY=hh_test_...   # or pass --key
-
 npx handlehaul tiktok profile nasa
-npx handlehaul tiktok transcript https://www.tiktok.com/@nasa/video/7301234567890123456
-npx handlehaul instagram followers natgeo --pages 3
-npx handlehaul instagram following natgeo --limit 50 --jsonl
-npx handlehaul tiktok search "space shuttle" --type videos --region US
-npx handlehaul ig reels natgeo --sort views --data
-npx handlehaul account
+npx handlehaul youtube transcript dQw4w9WgXcQ
+npx handlehaul instagram followers natgeo --pages 3 --jsonl
+npx handlehaul --help
 ```
 
-```
-handlehaul <platform> <command> [arg] [options]
-handlehaul account | status | resolve <url>
-```
+It reads `HANDLEHAUL_API_KEY` or `--key`. Errors are JSON on stderr with exit code 1, and wrong usage exits with 2.
 
-- Platforms: `instagram` (alias `ig`) and `tiktok` (alias `tt`). The beta platforms have no CLI commands in this version; use `hh.get()` or the REST API. Commands are the method names in kebab-case: `account-details`, `post-comments`, `search-users`, `transcript-by-url`, ...
-- Route options are flags: `--sort views`, `--by id`, `--type users`, `--region US`, `--lang en`, `--post <id>`, `--fresh`, `--raw`, `--cursor <c>`.
-- Lists: `--pages <n>` fetches n pages and merges them, `--all` follows the cursor to the end, `--limit <n>` stops after n items. Each page is one billed call.
-- Output: JSON on stdout (`--compact` for one line, `--data` for only `data`, `--jsonl` for one list item per line). Errors are JSON on stderr with exit code 1; usage errors exit with 2.
-- `handlehaul --help` lists every command; `handlehaul <platform> <command> --help` shows a command's options and docs link.
-- Install globally with `npm install -g handlehaul` to drop the `npx`.
+## Test keys
 
-## All methods
-
-| Method | Endpoint | Returns |
-|---|---|---|
-| `instagram.profile(user, { by? })` | `GET /v1/instagram/users/{user}` | `Profile` |
-| `instagram.profileByUsername(username)` | `GET /v1/instagram/users/by-username/{username}` | `Profile` |
-| `instagram.profileById(id)` | `GET /v1/instagram/users/by-id/{id}` | `Profile` |
-| `instagram.followers(user, { by? })` | `GET /v1/instagram/users/{user}/followers` | page of `FollowItem` |
-| `instagram.following(user, { by? })` | `GET /v1/instagram/users/{user}/following` | page of `FollowItem` |
-| `instagram.posts(user)` | `GET /v1/instagram/users/{user}/posts` | page of `Post` |
-| `instagram.reels(user, { sort? })` | `GET /v1/instagram/users/{user}/reels` | page of `Media` |
-| `instagram.tagged(user)` | `GET /v1/instagram/users/{user}/tagged` | page of `Media` |
-| `instagram.reposts(user)` | `GET /v1/instagram/users/{user}/reposts` | page of `Media` |
-| `instagram.stories(user)` | `GET /v1/instagram/users/{user}/stories` | page of `Story` |
-| `instagram.highlights(user)` | `GET /v1/instagram/users/{user}/highlights` | page of `Highlight` |
-| `instagram.accountDetails(user)` | `GET /v1/instagram/users/{user}/account-details` | `AccountDetails` |
-| `instagram.searchFollowing(user, { q, by? })` | `GET /v1/instagram/users/{user}/following/search` | page of `User` (accounts `user` follows that match `q`) |
-| `instagram.longform(user, { by? })` | `GET /v1/instagram/users/{user}/longform` | page of `Longform` |
-| `instagram.related(user, { withPosts? })` | `GET /v1/instagram/users/{user}/related` | page of `SuggestedUser` (`recent_posts` and `social_context` with `withPosts: true`) |
-| `instagram.searchUsers(q)` | `GET /v1/instagram/search/users` | page of `User` |
-| `instagram.searchHashtags(q)` | `GET /v1/instagram/search/hashtags` | page of `Hashtag` |
-| `instagram.searchPlaces({ q?, lat?, lng? })` | `GET /v1/instagram/search/places` | page of `Place` |
-| `instagram.searchAudio(q)` | `GET /v1/instagram/search/audio` | page of `Audio` |
-| `instagram.searchPosts(q)` | `GET /v1/instagram/search/posts` | page of `Media` |
-| `instagram.post(post)` | `GET /v1/instagram/posts/{post}` | `Media` |
-| `instagram.postStats(ids)` | `GET /v1/instagram/posts/stats` | `MediaStats[]` (1 to 20 posts) |
-| `instagram.postInsights(post)` | `GET /v1/instagram/posts/{post}/insights` | `PostInsights` |
-| `instagram.postComments(post, { sort? })` | `GET /v1/instagram/posts/{post}/comments` | page of `Comment` (`sort`: `top`, `newest`, `verified`) |
-| `instagram.postLikers(post)` | `GET /v1/instagram/posts/{post}/likers` | page of `User` |
-| `instagram.postLikersAll(post)` | `GET /v1/instagram/posts/{post}/likers/all` | one page of `User` (up to about 100 to 200; `meta.truncated`, `meta.like_count`) |
-| `instagram.embed(url)` | `GET /v1/instagram/oembed` | `Embed` |
-| `instagram.commentReplies(comment, { post })` | `GET /v1/instagram/comments/{comment}/replies` | page of `Comment` |
-| `instagram.commentLikers(comment)` | `GET /v1/instagram/comments/{comment}/likers` | page of `User` |
-| `instagram.story(story)` | `GET /v1/instagram/stories/{story}` | `Story` |
-| `instagram.highlight(highlight)` | `GET /v1/instagram/highlights/{highlight}` | page of `Story` |
-| `instagram.hashtag(tag)` | `GET /v1/instagram/hashtags/{tag}` | `Hashtag` |
-| `instagram.hashtagPosts(tag)` | `GET /v1/instagram/hashtags/{tag}/posts` | page of `Media` |
-| `instagram.place(place)` | `GET /v1/instagram/places/{place}` | `Place` |
-| `instagram.placePosts(place, { sort? })` | `GET /v1/instagram/places/{place}/posts` | page of `Media` |
-| `instagram.audio(audio)` | `GET /v1/instagram/audio/{audio}` | `Audio` |
-| `instagram.audioReels(audio)` | `GET /v1/instagram/audio/{audio}/reels` | page of `Media` |
-| `instagram.audioTrending()` | `GET /v1/instagram/audio/trending` | page of `Audio` |
-| `instagram.addYoursTemplate(template)` | `GET /v1/instagram/add-yours/{template}` | `AddYoursTemplate` |
-| `instagram.addYoursParticipants(template)` | `GET /v1/instagram/add-yours/{template}/participants` | page of `User` |
-| `instagram.addYoursStories(template, { userIds })` | `GET /v1/instagram/add-yours/{template}/stories` | page of `Story` (1 to 20 user ids) |
-| `tiktok.profile(user)` | `GET /v1/tiktok/users/{user}` | `TikTokProfile` |
-| `tiktok.posts(user)` | `GET /v1/tiktok/users/{user}/posts` | page of `TikTokPost`, newest first |
-| `tiktok.reposts(user)` | `GET /v1/tiktok/users/{user}/reposts` | page of `TikTokPost` |
-| `tiktok.liked(user)` | `GET /v1/tiktok/users/{user}/liked` | page of `TikTokPost` |
-| `tiktok.followers(user)` | `GET /v1/tiktok/users/{user}/followers` | page of `TikTokUser` |
-| `tiktok.following(user)` | `GET /v1/tiktok/users/{user}/following` | page of `TikTokUser` |
-| `tiktok.playlists(user)` | `GET /v1/tiktok/users/{user}/playlists` | page of `TikTokPlaylist` |
-| `tiktok.stories(user)` | `GET /v1/tiktok/users/{user}/stories` | page of `TikTokPost` |
-| `tiktok.suggested(user)` | `GET /v1/tiktok/users/{user}/suggested` | one page of `TikTokUser` |
-| `tiktok.post(post)` | `GET /v1/tiktok/posts/{post}` | `TikTokPost` |
-| `tiktok.postComments(post)` | `GET /v1/tiktok/posts/{post}/comments` | page of `TikTokComment` |
-| `tiktok.commentReplies(comment, { post })` | `GET /v1/tiktok/comments/{comment}/replies` | page of `TikTokComment` |
-| `tiktok.transcript(post, { lang? })` | `GET /v1/tiktok/posts/{post}/transcript` | `TikTokTranscript` |
-| `tiktok.transcriptByUrl({ url?, id?, lang? })` | `GET /v1/tiktok/post/transcript` | `TikTokTranscript` |
-| `tiktok.music(music)` | `GET /v1/tiktok/music/{music}` | `TikTokMusic` |
-| `tiktok.musicPosts(music)` | `GET /v1/tiktok/music/{music}/posts` | page of `TikTokPost` |
-| `tiktok.hashtag(tag)` | `GET /v1/tiktok/hashtags/{tag}` | `TikTokHashtag` |
-| `tiktok.hashtagPosts(tag)` | `GET /v1/tiktok/hashtags/{tag}/posts` | page of `TikTokPost` |
-| `tiktok.search(q, { type?, region? })` | `GET /v1/tiktok/search` | page of `TikTokUser` / `TikTokPost` / `TikTokLive` / `TikTokMusic` (follows `type`) |
-| `resolve(url)` | `GET /v1/instagram/resolve` | `ResolveResult` (free) |
-| `account()` | `GET /v1/account` | `Account` (free) |
-| `status()` | `GET /v1/status` | service status (no key) |
-| `get(path, query)` / `paginate(path, query)` | any `GET /v1/...`, including the beta platforms | raw JSON / async iterator of pages |
-
-Every list method also has `.iterate()` and `.pages()`, and every data method accepts `fresh: true` plus the per-call options `signal`, `timeout`, `maxRetries` and `headers`. The route table itself is exported as `ROUTES` if you want to build your own tooling on it.
-
-## MCP server for AI assistants
-
-Prefer asking in plain words? The hosted HandleHaul MCP server at `https://api.handlehaul.com/mcp` gives Claude, Cursor, VS Code Copilot, Codex and other assistants the same endpoints, beta platforms included, with the same key and price: [api.handlehaul.com/docs/mcp](https://api.handlehaul.com/docs/mcp).
-
-## Development
-
-```bash
-npm install
-npm test            # vitest, mocked fetch: no network, no key
-npm run typecheck
-npm run build       # dist/ (ESM + CJS + .d.ts) and dist/cli.js
-npm run spec:pull   # refresh spec/openapi.json from the live API and regenerate src/generated/
-```
-
-`src/generated/` is written by `scripts/generate.mjs` from `spec/openapi.json`; do not edit it by hand. A new API route fails the generator until it gets a method name in `scripts/generate.mjs`.
+Keys that start with `hh_test_` return sample data and cost nothing. On Instagram and TikTok, `private_name`, `ghost_name` and `hidden_name` answer like a private account, a missing account and a hidden list.
 
 ## Links
 
-- Website: [handlehaul.com](https://handlehaul.com)
-- Docs: [api.handlehaul.com/docs](https://api.handlehaul.com/docs) (add `.md` to any docs URL for Markdown)
-- API reference: [api.handlehaul.com/docs/reference](https://api.handlehaul.com/docs/reference)
-- OpenAPI 3.1 spec: [api.handlehaul.com/openapi.json](https://api.handlehaul.com/openapi.json)
-- Pricing: [handlehaul.com/pricing](https://handlehaul.com/pricing)
-- All docs for LLMs: [api.handlehaul.com/llms-full.txt](https://api.handlehaul.com/llms-full.txt)
-- Notes for coding agents: [AGENTS.md](AGENTS.md)
+- [API docs](https://api.handlehaul.com/docs) and [OpenAPI document](https://api.handlehaul.com/openapi.json)
+- [Python SDK](https://github.com/handlehaul/handlehaul-python), [MCP server](https://github.com/handlehaul/handlehaul-mcp) and [agent skill](https://github.com/handlehaul/handlehaul-skill)
+- [Examples](examples), [changelog](CHANGELOG.md) and [notes for coding agents](AGENTS.md)
 - Support: [support@handlehaul.com](mailto:support@handlehaul.com)
 
-HandleHaul is operated by Oxynlabs, LLC and is not affiliated with Instagram, Meta, TikTok, YouTube, Google, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud or Linktree.
+To work on this package: `npm install`, `npm test` (no network, no key), `npm run typecheck`, `npm run build`. `npm run spec:pull` updates the generated code from the live API, and `npm run spec:check` fails when a route is missing.
 
-## License
+HandleHaul is operated by Oxynlabs, LLC and is not affiliated with Instagram, Meta, TikTok, YouTube, Google, Reddit, X, Telegram, Bluesky, Pinterest, Threads, Twitch, Snapchat, Facebook, SoundCloud or Linktree.
 
 MIT © Oxynlabs, LLC

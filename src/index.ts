@@ -1,10 +1,25 @@
 export { HandleHaul } from './client.js';
 export { HandleHaulCore, DEFAULT_BASE_URL } from './core.js';
 export type { HandleHaulOptions, RequestOptions, IterateOptions, ListMethod, KeylessListMethod, Query } from './core.js';
-export { Instagram, TikTok } from './generated/resources.js';
+export {
+  Instagram,
+  TikTok,
+  YouTube,
+  Reddit,
+  X,
+  Telegram,
+  Bluesky,
+  Pinterest,
+  Threads,
+  Twitch,
+  Snapchat,
+  Facebook,
+  SoundCloud,
+  Linktree,
+} from './generated/resources.js';
 export type * from './generated/resources.js';
-export { ROUTES } from './generated/routes.js';
-export type { RouteDef, RouteParam } from './generated/routes.js';
+export { PLATFORMS, ROUTES } from './generated/routes.js';
+export type { PlatformName, RouteDef, RouteParam } from './generated/routes.js';
 export {
   HandleHaulError,
   InvalidRequestError,

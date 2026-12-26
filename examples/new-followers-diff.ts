@@ -17,10 +17,19 @@ const MAX = 5000; // stop here (200 credits). Raise it for larger accounts.
 const hh = new HandleHaul();
 
 const now = new Map<string, string>(); // id -> username (ids never change)
-for await (const user of hh.instagram.followers.iterate(username, { limit: MAX })) now.set(user.id, user.username);
+let truncated = false;
+for await (const page of hh.instagram.followers.pages(username)) {
+  for (const user of page.data) now.set(user.id, user.username);
+  truncated ||= page.meta.truncated === true;
+  if (now.size >= MAX) break; // no more calls after this
+}
 if (now.size >= MAX) {
   // A partial list cannot tell a new follower from an older one we did not read.
   console.error(`@${username} has more than ${MAX} followers: raise MAX to compare the whole list.`);
+  process.exit(1);
+}
+if (truncated) {
+  console.error(`The list of @${username} ended early (meta.truncated), so there is nothing to compare. Try again later.`);
   process.exit(1);
 }
 

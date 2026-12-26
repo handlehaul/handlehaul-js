@@ -17,7 +17,7 @@ try {
   for (const user of data.slice(0, 20)) {
     console.log(`${String(user.position).padStart(3)}. @${user.username}${user.full_name ? ` (${user.full_name})` : ''}`);
   }
-  console.log(`\nCost: ${meta.credits_charged} credits${meta.cached ? ' (cached)' : ''}, ${meta.credits_remaining} left.`);
+  console.log(`\nCost: ${meta.credits_charged} credits, ${meta.credits_remaining} left.`);
 } catch (err) {
   if (err instanceof PrivateAccountError) console.error(`@${username} is private.`);
   else if (err instanceof NotFoundError) console.error(`@${username} does not exist.`);

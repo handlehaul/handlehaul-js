@@ -23,6 +23,7 @@ export interface Page<T> {
 /** Service status (GET /v1/status, no key needed). */
 export interface Status {
   status: string;
+  /** @deprecated Do not read this. Use `status`. */
   sources?: Array<{ name: string; state: string }>;
 }
 
@@ -38,5 +39,8 @@ export type TikTokSearchResultFor<T extends TikTokSearchType | undefined> = T ex
       ? TikTokMusic
       : TikTokPost;
 
-/** Every `error.code` the API sends, plus the client-side `connection_error` and `timeout`. */
-export type ErrorCode = ApiErrorCode | 'connection_error' | 'timeout';
+/**
+ * Every `error.code` the API sends, plus the client-side `connection_error` and `timeout`.
+ * `order_unavailable` is no longer sent; it stays so that existing code compiles.
+ */
+export type ErrorCode = ApiErrorCode | 'order_unavailable' | 'connection_error' | 'timeout';

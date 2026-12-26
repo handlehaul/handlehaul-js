@@ -30,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ usernam
           picture: u.profile_pic_url,
         })),
       },
-      // Live data is cached for 60 s upstream; cache a little here too.
+      // Keep the answer for a minute on your own host.
       { headers: { 'Cache-Control': 's-maxage=60, stale-while-revalidate=300' } },
     );
   } catch (err) {

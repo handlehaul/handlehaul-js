@@ -4,7 +4,8 @@
  *
  *   src/generated/types.ts      schema types (Profile, TikTokPost, Meta, ...)
  *   src/generated/routes.ts     the route table (used by the CLI and the tests)
- *   src/generated/resources.ts  typed methods: client.instagram.*, client.tiktok.*, account/status/resolve
+ *   src/generated/resources.ts  typed methods: client.instagram.*, client.youtube.*, ... and account/status/resolve
+ *   api.md                      the method table for people
  *
  * Run `npm run generate` after `npm run spec:pull`. A new operation in the spec
  * fails the run until it gets a name in NAMES below, so nothing ships unnamed.
@@ -13,6 +14,25 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const spec = JSON.parse(readFileSync(new URL('spec/openapi.json', root), 'utf8'));
+
+// Platform groups in the order they are listed. The first path segment is the group name.
+const PLATFORMS = {
+  instagram: { cls: 'Instagram', title: 'Instagram', about: 'profiles, followers and following, posts, reels, stories, comments, hashtags, places, audio and search' },
+  tiktok: { cls: 'TikTok', title: 'TikTok', about: 'profiles, posts, followers and following, comments, transcripts, sounds, hashtags and search' },
+  youtube: { cls: 'YouTube', title: 'YouTube', about: 'channels, videos, Shorts, comments, transcripts, playlists and search' },
+  reddit: { cls: 'Reddit', title: 'Reddit', about: 'subreddits, posts, comments, accounts and search' },
+  x: { cls: 'X', title: 'X', about: 'profiles and posts' },
+  telegram: { cls: 'Telegram', title: 'Telegram', about: 'posts of public channels' },
+  bluesky: { cls: 'Bluesky', title: 'Bluesky', about: 'profiles, posts and followers' },
+  pinterest: { cls: 'Pinterest', title: 'Pinterest', about: 'profiles and pin search' },
+  threads: { cls: 'Threads', title: 'Threads', about: 'profiles, posts and search' },
+  twitch: { cls: 'Twitch', title: 'Twitch', about: 'channels and videos' },
+  snapchat: { cls: 'Snapchat', title: 'Snapchat', about: 'profiles and Spotlight videos' },
+  facebook: { cls: 'Facebook', title: 'Facebook', about: 'Pages, profiles and Page search' },
+  soundcloud: { cls: 'SoundCloud', title: 'SoundCloud', about: 'profiles' },
+  linktree: { cls: 'Linktree', title: 'Linktree', about: 'pages and their links' },
+};
+const GROUPS = [...Object.keys(PLATFORMS), 'root'];
 
 // operationId -> [group, method name]. The CLI command is the kebab-case method name.
 const NAMES = {
@@ -78,11 +98,101 @@ const NAMES = {
   tiktokHashtag: ['tiktok', 'hashtag'],
   tiktokHashtagPosts: ['tiktok', 'hashtagPosts'],
   tiktokSearch: ['tiktok', 'search'],
+  // YouTube
+  youtubeChannel: ['youtube', 'channel'],
+  youtubeChannelVideos: ['youtube', 'channelVideos'],
+  youtubePlaylist: ['youtube', 'playlist'],
+  youtubeVideo: ['youtube', 'video'],
+  youtubeComments: ['youtube', 'videoComments'],
+  youtubeReplies: ['youtube', 'commentReplies'],
+  youtubeTranscript: ['youtube', 'transcript'],
+  youtubeSearch: ['youtube', 'search'],
+  // Reddit
+  redditSubreddit: ['reddit', 'subreddit'],
+  redditSubredditPosts: ['reddit', 'subredditPosts'],
+  redditComments: ['reddit', 'postComments'],
+  redditUser: ['reddit', 'profile'],
+  redditSearch: ['reddit', 'search'],
+  // X
+  xUser: ['x', 'profile'],
+  xUserPosts: ['x', 'posts'],
+  xPost: ['x', 'post'],
+  // Telegram
+  telegramChannelPosts: ['telegram', 'channelPosts'],
+  // Bluesky
+  blueskyUser: ['bluesky', 'profile'],
+  blueskyUserPosts: ['bluesky', 'posts'],
+  blueskyUserFollowers: ['bluesky', 'followers'],
+  // Pinterest
+  pinterestUser: ['pinterest', 'profile'],
+  pinterestSearch: ['pinterest', 'search'],
+  // Threads
+  threadsUser: ['threads', 'profile'],
+  threadsUserPosts: ['threads', 'posts'],
+  threadsPost: ['threads', 'post'],
+  threadsSearch: ['threads', 'search'],
+  threadsSearchUsers: ['threads', 'searchUsers'],
+  // Twitch
+  twitchChannel: ['twitch', 'channel'],
+  twitchChannelVideos: ['twitch', 'channelVideos'],
+  // Snapchat
+  snapchatUser: ['snapchat', 'profile'],
+  snapchatSpotlight: ['snapchat', 'spotlight'],
+  // Facebook
+  facebookProfile: ['facebook', 'profile'],
+  facebookSearchPages: ['facebook', 'searchPages'],
+  // SoundCloud
+  soundcloudUser: ['soundcloud', 'profile'],
+  // Linktree
+  linktreeUser: ['linktree', 'profile'],
   // Account and utilities (on the client itself)
   resolveUrl: ['root', 'resolve'],
   getAccount: ['root', 'account'],
   getStatus: ['root', 'status'],
 };
+
+// Routes with two path parameters: which one is passed first. The other becomes a required option.
+const KEY_PARAM = { youtubeReplies: 'comment', redditComments: 'post' };
+// Parameters the spec no longer lists. They stay so that existing code keeps compiling and working.
+const STRICT_ORDER = {
+  after: 'by',
+  param: {
+    name: 'strict_order',
+    in: 'query',
+    description: 'Asks for newest-first order. No order is promised and this never causes an error: check meta.order on each page.',
+    schema: { type: 'boolean' },
+  },
+};
+const KEPT_PARAMS = { listFollowers: STRICT_ORDER, listFollowing: STRICT_ORDER };
+
+// Wording: the spec describes raw HTTP, these describe the method.
+const SUMMARY = {
+  userHighlights: 'Story highlights of an account',
+  postLikersAll: 'Accounts that liked a post, in one call (usually about 100 to 200 at most)',
+  tiktokUserPosts: 'Videos and photo posts of a TikTok account, newest first after any pinned posts (is_pinned)',
+  resolveUrl: 'What an instagram.com link points to: its type and ids (free)',
+};
+const NOTES = {
+  youtubeReplies: 'For the first page, pass the `replies_cursor` of the comment as `cursor`.',
+  listFollowers: "The list can end long before the profile's follower count: check `meta.truncated`, and read the total from `counts.followers` on the profile.",
+};
+const PARAM_DOCS = {
+  fresh: 'true asks for fresh data.',
+  'getProfileByUsername.username': 'Instagram username, with or without @.',
+  'getProfileById.id': 'Numeric Instagram user id.',
+  'searchUsers.q': 'What to search for (1 to 64 characters).',
+  'searchPlaces.q': 'Place name to search for.',
+  'resolveUrl.url': 'An instagram.com link (profile, post, reel, story, highlight, hashtag, place or audio).',
+  'youtubeReplies.comment': 'The comment id (`id` on a row of `youtube.videoComments()`).',
+  'redditComments.post': 'A post id (`id` on a row of `reddit.subredditPosts()`) or a reddit.com post link. A link under another subreddit is refused.',
+  'redditComments.limit': 'How many rows, 1 to 100 (default 25). Same price at any limit. There is no next page.',
+};
+const FIELD_DOCS = {
+  'ListMeta.truncated': 'true when the list ended early and rows are missing. Null or left out when that is not known: a missing field does not mean the list is complete.',
+  'FollowItem.position': 'Place in the list as returned, counting across pages. 1 is the most recent only when meta.order is "newest_first".',
+};
+/** The SDK encodes path segments, so "(URL-encoded)" in the spec would make people encode twice. */
+const forSdk = (text) => text.replace(/\s*\(URL-encoded\)/g, '').replace(/[;,]\s*URL-encoded\)/g, ')').trim();
 
 // Schema renames (avoid shadowing globals).
 const RENAME = { Error: 'ErrorBody' };
@@ -99,8 +209,12 @@ const OPTIONAL = new Set([
   'Story.add_yours',
   'SuggestedUser.social_context',
   'SuggestedUser.recent_posts',
+  'FollowItem.latest_reel_media',
+  'Audio.reel_count_exact',
+  'TikTokPost.is_pinned',
 ]);
 // Fields the API sends that the spec does not list yet.
+// (skipped once the spec has them)
 const EXTRA = {
   Meta: [['warning', '{ "type": "string" }', 'Present when the integration does something unsafe, e.g. a live key sent from a browser. Read it.', true]],
 };
@@ -116,8 +230,7 @@ const ARRAY_OPTIONS = new Set(['user_ids']);
 // Methods with a hand-written type (see the bottom of resources.ts).
 const METHOD_TYPE_OVERRIDE = { tiktokSearch: 'TikTokSearchMethod' };
 
-const GROUP_CLASS = { instagram: 'Instagram', tiktok: 'TikTok' };
-const GROUP_PREFIX = { instagram: 'Instagram', tiktok: 'TikTok', root: '' };
+const groupPrefix = (g) => PLATFORMS[g]?.cls ?? '';
 
 const pascal = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const camel = (s) => s.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
@@ -177,12 +290,13 @@ function objectBody(schema, indent, path, extra = []) {
   const req = schema.required ? new Set(schema.required) : null;
   let out = '';
   for (const [name, prop] of Object.entries(schema.properties ?? {})) {
-    const desc = prop.description ?? '';
-    const optional = req ? !req.has(name) : OPTIONAL.has(`${path}.${name}`) || /^Present (when|on)/.test(desc);
+    const desc = (FIELD_DOCS[`${path}.${name}`] ?? prop.description ?? '').replace(' Same credits as before.', '');
+    const optional = OPTIONAL.has(`${path}.${name}`) || (req ? !req.has(name) : /^Present (when|on)/.test(desc));
     out += jsdoc(desc, indent + '  ');
     out += `${indent}  ${name}${optional ? '?' : ''}: ${tsType(prop, indent + '  ', `${path}.${name}`)};\n`;
   }
   for (const [name, schemaJson, desc, optional] of extra) {
+    if (schema.properties?.[name]) continue;
     out += jsdoc(desc, indent + '  ');
     out += `${indent}  ${name}${optional ? '?' : ''}: ${tsType(JSON.parse(schemaJson), indent + '  ', path)};\n`;
   }
@@ -208,25 +322,31 @@ function emitSchema(name, schema) {
 
 const routes = [];
 const seen = new Set();
-// The SDK covers Instagram, TikTok and the root utilities; other platforms (beta) are skipped, reachable via get()/paginate().
-const inSdk = (path) => /^\/(instagram|tiktok)\//.test(path) || ['/account', '/status'].includes(path);
 for (const [path, item] of Object.entries(spec.paths)) {
-  if (!inSdk(path)) continue;
   for (const [method, op] of Object.entries(item)) {
     if (method !== 'get') throw new Error(`Only GET routes are supported, got ${method.toUpperCase()} ${path}`);
     const id = op.operationId;
     if (!NAMES[id]) throw new Error(`New operation ${id} (${path}): give it a name in NAMES (scripts/generate.mjs)`);
     seen.add(id);
     const [group, name] = NAMES[id];
-    const params = (op.parameters ?? []).map((p) => ({
+    if (group !== 'root' && !path.startsWith(`/${group}/`)) throw new Error(`${id} (${path}) is listed under ${group} in NAMES`);
+    const specParams = [...(op.parameters ?? [])];
+    const kept = KEPT_PARAMS[id];
+    if (kept && !specParams.some((p) => p.name === kept.param.name)) {
+      specParams.splice(specParams.findIndex((p) => p.name === kept.after) + 1, 0, kept.param);
+    }
+    const params = specParams.map((p) => ({
       name: p.name,
       js: camel(p.name),
       in: p.in,
       type: p.schema?.type === 'boolean' ? 'boolean' : p.schema?.type === 'number' || p.schema?.type === 'integer' ? 'number' : 'string',
       required: !!p.required,
       ...(p.schema?.enum ? { enum: p.schema.enum } : {}),
-      description: (p.description ?? '').trim(),
+      description: PARAM_DOCS[`${id}.${p.name}`] ?? PARAM_DOCS[p.name] ?? forSdk(p.description ?? ''),
     }));
+    const specSummary = op.summary ?? '';
+    const summary = SUMMARY[id] ?? specSummary;
+    const beta = op['x-beta'] === true;
     let description = (op.description ?? '').trim();
     let docs;
     const m = description.match(/\s*Docs: (https:\/\/\S+)\s*$/);
@@ -234,7 +354,13 @@ for (const [path, item] of Object.entries(spec.paths)) {
       docs = m[1];
       description = description.slice(0, m.index).trim();
     }
-    if (op.summary && description.startsWith(op.summary)) description = description.slice(op.summary.length).replace(/^[.\s]+/, '');
+    if (beta) description = description.replace(/^Beta\.\s*/, '');
+    // Most descriptions open with the summary (or its first words): say it once.
+    const opening = description.split(/\.\s/)[0];
+    if (specSummary && description.startsWith(specSummary)) description = description.slice(specSummary.length).replace(/^[.\s]+/, '');
+    else if (specSummary && opening && specSummary.startsWith(opening)) description = description.slice(opening.length).replace(/^[.\s]+/, '');
+    if (beta) description = `Beta. ${description}`.trim();
+    if (NOTES[id]) description = `${description} ${NOTES[id]}`.trim();
 
     const schema = op.responses?.['200']?.content?.['application/json']?.schema ?? {};
     const dataSchema = schema.properties?.data;
@@ -253,7 +379,7 @@ for (const [path, item] of Object.entries(spec.paths)) {
       response = 'unknown';
     }
 
-    const pathParam = params.find((p) => p.in === 'path');
+    const pathParam = params.find((p) => p.in === 'path' && p.name === (KEY_PARAM[id] ?? p.name));
     const keyParam = pathParam ?? params.find((p) => p.in === 'query' && p.required);
     const hasCursor = params.some((p) => p.name === 'cursor');
     routes.push({
@@ -262,10 +388,11 @@ for (const [path, item] of Object.entries(spec.paths)) {
       name,
       command: kebab(name),
       path,
-      summary: op.summary ?? '',
+      summary,
       description,
       docs,
       tag: op.tags?.[0] ?? '',
+      beta,
       auth: !(Array.isArray(op.security) && op.security.length === 0),
       list: paginated,
       paginated: paginated && hasCursor,
@@ -282,7 +409,7 @@ for (const id of Object.keys(NAMES)) if (!seen.has(id)) throw new Error(`NAMES l
 // ---------------------------------------------------------------- types.ts
 
 let types = `// Generated by scripts/generate.mjs from spec/openapi.json (${spec.info.title} ${spec.info.version}). Do not edit.\n\n`;
-// Only the schemas the SDK's routes reach (beta-platform schemas stay out), plus the envelopes and overrides.
+// The schemas the routes reach, plus the envelopes and overrides.
 const schemaNames = new Set(['Error', 'Meta', 'ListMeta', 'Pagination', ...Object.values(ITEM_OVERRIDE)]);
 const collectRefs = (node) => {
   if (Array.isArray(node)) return node.forEach(collectRefs);
@@ -296,7 +423,7 @@ const collectRefs = (node) => {
   }
   for (const v of Object.values(node)) collectRefs(v);
 };
-for (const [path, item] of Object.entries(spec.paths)) if (inSdk(path)) collectRefs(item);
+for (const item of Object.values(spec.paths)) collectRefs(item);
 for (const n of [...schemaNames]) collectRefs(spec.components.schemas[n]);
 const sdkSchemas = Object.entries(spec.components.schemas).filter(([name]) => schemaNames.has(name));
 for (const [name, schema] of sdkSchemas) types += emitSchema(name, schema) + '\n';
@@ -310,6 +437,12 @@ types += `/** Every \`error.code\` the API can send. */\nexport type ApiErrorCod
 
 const publicRoute = ({ _item, _response, _dataSchema, ...r }) => r;
 let routesTs = `// Generated by scripts/generate.mjs from spec/openapi.json (${spec.info.title} ${spec.info.version}). Do not edit.
+
+/** Every platform the API covers, in the order the docs list them. */
+export const PLATFORMS = ${JSON.stringify(Object.entries(PLATFORMS).map(([name, p]) => ({ name, title: p.title, about: p.about, beta: routes.some((r) => r.group === name && r.beta) })), null, 2)} as const;
+
+/** \`instagram\`, \`tiktok\`, \`youtube\`, ... */
+export type PlatformName = (typeof PLATFORMS)[number]['name'];
 
 export interface RouteParam {
   /** Name on the wire (query string or path). */
@@ -325,8 +458,8 @@ export interface RouteParam {
 
 export interface RouteDef {
   operationId: string;
-  /** \`instagram\`, \`tiktok\`, or \`root\` (methods on the client itself). */
-  group: 'instagram' | 'tiktok' | 'root';
+  /** The platform, or \`root\` (methods on the client itself). */
+  group: PlatformName | 'root';
   /** SDK method name, e.g. \`followers\` in \`client.instagram.followers()\`. */
   name: string;
   /** CLI command, e.g. \`account-details\`. */
@@ -337,6 +470,8 @@ export interface RouteDef {
   description: string;
   docs?: string;
   tag: string;
+  /** true on platforms in beta: fields may still be added. */
+  beta: boolean;
   /** false: no API key needed. */
   auth: boolean;
   /** Answers \`{ data: [...], pagination, meta }\`. */
@@ -368,16 +503,17 @@ function paramTsType(p) {
 const ifaces = [];
 const method = {}; // group -> code
 const ctor = {}; // group -> code
-for (const g of ['instagram', 'tiktok', 'root']) {
+for (const g of GROUPS) {
   method[g] = '';
   ctor[g] = '';
 }
 
 for (const r of routes) {
-  const ifaceName = `${GROUP_PREFIX[r.group]}${pascal(r.name)}Params`;
+  const ifaceName = `${groupPrefix(r.group)}${pascal(r.name)}Params`;
   const extendsList = ['RequestOptions'];
   let body = '';
-  const optionParams = r.params.filter((p) => p.name !== r.key && p.in === 'query');
+  const optionParams = r.params.filter((p) => p.name !== r.key);
+  const pathOptions = optionParams.filter((p) => p.in === 'path');
   for (const p of optionParams) {
     if (COMMON[p.name]) {
       extendsList.push(COMMON[p.name].iface);
@@ -395,7 +531,10 @@ for (const r of routes) {
   const keyIsArray = r.key === 'ids';
   const keyArg = keyP ? `${keyP.js}: ${keyIsArray ? 'string | string[]' : 'string'}` : '';
   const keyValue = keyP ? (keyIsArray ? `(Array.isArray(${keyP.js}) ? ${keyP.js}.join(',') : ${keyP.js})` : keyP.js) : '';
-  const pathExpr = '`' + r.path.replace(/\{(\w+)\}/g, (_, n) => `\${enc(${camel(n)})}`) + '`';
+  const pathExpr =
+    '`' +
+    r.path.replace(/\{(\w+)\}/g, (_, n) => (n === r.key ? `\${enc(${camel(n)})}` : `\${encOption('${camel(n)}', o?.${camel(n)})}`)) +
+    '`';
   const queryEntries = r.params
     .filter((p) => p.in === 'query')
     .map((p) =>
@@ -425,14 +564,15 @@ for (const r of routes) {
     method[r.group] += `${indent}readonly ${r.name}: ${type};\n\n`;
     const core = r.group === 'root' ? 'this' : 'core';
     ctor[r.group] += keyP
-      ? `    this.${r.name} = ${core}._list<${r._item}, ${ifaceName}>((${r.path.includes('{') ? keyP.js : ''}) => ${pathExpr}, (${keyP.in === 'query' ? keyP.js : `_${keyP.js}`}, o) => (${queryObj}))${METHOD_TYPE_OVERRIDE[r.operationId] ? ` as unknown as ${type}` : ''};\n`
+      ? `    this.${r.name} = ${core}._list<${r._item}, ${ifaceName}>((${pathOptions.length ? `${keyP.js}, o` : r.path.includes('{') ? keyP.js : ''}) => ${pathExpr}, (${keyP.in === 'query' ? keyP.js : `_${keyP.js}`}, o) => (${queryObj}))${METHOD_TYPE_OVERRIDE[r.operationId] ? ` as unknown as ${type}` : ''};\n`
       : `    this.${r.name} = ${core}._keylessList<${r._item}, ${ifaceName}>(${pathExpr}, (o) => (${queryObj}));\n`;
   } else {
     const core = r.group === 'root' ? 'this' : 'this.core';
     const optsArg = `o: ${ifaceName}${optsRequired ? '' : ' = {}'}`;
     const args = [keyArg, optsArg].filter(Boolean).join(', ');
     method[r.group] += jsdoc(doc, indent);
-    method[r.group] += `${indent}${r.name}(${args}): Promise<${r._response}> {\n`;
+    // async: a missing option rejects the promise.
+    method[r.group] += `${indent}${pathOptions.length ? 'async ' : ''}${r.name}(${args}): Promise<${r._response}> {\n`;
     method[r.group] += `${indent}  return ${core}.get(${pathExpr}, ${queryObj}, o${r.auth ? '' : ', false'});\n${indent}}\n\n`;
   }
 }
@@ -446,27 +586,29 @@ const generatedNames = new Set([
 for (const t of usedTypes) if (!generatedNames.has(t)) usedTypes.delete(t);
 
 function groupClass(g) {
-  return `export class ${GROUP_CLASS[g]} {
+  const { cls, title, about } = PLATFORMS[g];
+  const beta = routes.some((r) => r.group === g && r.beta);
+  return `/** ${title}${beta ? ' (beta)' : ''}: ${about}. */
+export class ${cls} {
   private readonly core: HandleHaulCore;
 
 ${method[g].trimEnd()}
 
   constructor(core: HandleHaulCore) {
     this.core = core;
-${ctor[g].trimEnd()}
-  }
+${ctor[g]}  }
 }
 `;
 }
 
 const resources = `// Generated by scripts/generate.mjs from spec/openapi.json (${spec.info.title} ${spec.info.version}). Do not edit.
-import { HandleHaulCore, enc } from '../core.js';
-import type { IterateOptions, KeylessListMethod, ListMethod, RequestOptions } from '../core.js';
+import { HandleHaulCore, enc, encOption } from '../core.js';
+import type { HandleHaulOptions, IterateOptions, KeylessListMethod, ListMethod, RequestOptions } from '../core.js';
 import type { HandleHaulResponse, Page, Status, TikTokSearchResultFor, TikTokSearchType } from '../types.js';
 import type { ${[...usedTypes].sort().join(', ')} } from './types.js';
 
 export interface FreshOption {
-  /** true skips the cache. */
+  /** true asks for fresh data. */
   fresh?: boolean;
 }
 export interface CursorOption {
@@ -492,20 +634,56 @@ export interface TikTokSearchMethod {
   ): AsyncIterableIterator<Page<TikTokSearchResultFor<K>>>;
 }
 
-/** Instagram: profiles, followers and following, posts, reels, stories, comments, hashtags, places, audio and search. */
-${groupClass('instagram')}
-/** TikTok: profiles, posts, followers and following, comments, transcripts, sounds, hashtags and search. */
-${groupClass('tiktok')}
+${Object.keys(PLATFORMS).map(groupClass).join('\n')}
 /** Account and utility methods, available on the client itself. */
 export class HandleHaulRoot extends HandleHaulCore {
 ${method.root.trimEnd()}
 }
+
+/** One property per platform. \`HandleHaul\` is built on it. */
+export class HandleHaulPlatforms extends HandleHaulRoot {
+${Object.entries(PLATFORMS)
+  .map(([g, p]) => `  /** ${p.title}${routes.some((r) => r.group === g && r.beta) ? ' (beta)' : ''}: ${p.about}. */\n  readonly ${g}: ${p.cls};`)
+  .join('\n')}
+
+  constructor(options: HandleHaulOptions = {}) {
+    super(options);
+${Object.entries(PLATFORMS)
+  .map(([g, p]) => `    this.${g} = new ${p.cls}(this);`)
+  .join('\n')}
+  }
+}
 `;
+
+// ---------------------------------------------------------------- api.md
+
+const signature = (r) => {
+  const keyP = r.params.find((p) => p.name === r.key);
+  const opts = r.params.filter((p) => p.name !== r.key && !COMMON[p.name]);
+  const o = opts.length ? `{ ${opts.map((p) => `${p.js}${p.required ? '' : '?'}`).join(', ')} }` : '';
+  return `${r.group === 'root' ? '' : `${r.group}.`}${r.name}(${[keyP?.js, o].filter(Boolean).join(', ')})`;
+};
+const returnsText = (r) => (r.list ? `page of \`${r._item.replace(/\|/g, '\\|')}\`` : `\`${r._response.replace(/^HandleHaulResponse<(.*)>$/, '$1').replace(/^\{ data: (\w+) \}$/, '$1')}\``);
+const row = (r) => `| \`${signature(r)}\` | \`GET /v1${r.path}\` | ${returnsText(r)}${r.paginated ? ' (iterable)' : ''} |`;
+const table = (g) => `| Method | Endpoint | Returns |\n|---|---|---|\n${routes.filter((r) => r.group === g).map(row).join('\n')}\n`;
+const apiMd = `# Methods
+
+Generated from the [OpenAPI document](https://api.handlehaul.com/openapi.json) by \`scripts/generate.mjs\`. Do not edit.
+
+- Every method takes \`signal\`, \`timeout\`, \`maxRetries\` and \`headers\` in its options. Data methods also take \`fresh: true\`, and TikTok methods (except transcripts) \`raw: true\`.
+- Methods marked "iterable" take \`cursor\` and have \`.iterate()\` and \`.pages()\`. The other lists answer in one page.
+- Beta platforms may get new fields.
+
+## Account
+
+${table('root')}
+${Object.entries(PLATFORMS)
+  .map(([g, p]) => `## ${p.title}${routes.some((r) => r.group === g && r.beta) ? ' (beta)' : ''}\n\n${table(g)}`)
+  .join('\n')}`;
 
 mkdirSync(new URL('src/generated/', root), { recursive: true });
 writeFileSync(new URL('src/generated/types.ts', root), types);
 writeFileSync(new URL('src/generated/routes.ts', root), routesTs);
 writeFileSync(new URL('src/generated/resources.ts', root), resources);
-console.log(
-  `Generated ${routes.length} routes (${routes.filter((r) => r.group === 'instagram').length} Instagram, ${routes.filter((r) => r.group === 'tiktok').length} TikTok, ${routes.filter((r) => r.group === 'root').length} account/utility), ${sdkSchemas.length} schemas.`,
-);
+writeFileSync(new URL('api.md', root), apiMd);
+console.log(`Generated ${routes.length} routes on ${Object.keys(PLATFORMS).length} platforms, ${sdkSchemas.length} schemas.`);
