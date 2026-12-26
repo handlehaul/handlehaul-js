@@ -3,6 +3,7 @@ import {
   HandleHaulConnectionError,
   HandleHaulError,
   HandleHaulTimeoutError,
+  InvalidRequestError,
   errorFromResponse,
 } from './errors.js';
 import type { Page } from './types.js';
@@ -20,7 +21,7 @@ export interface HandleHaulOptions {
   baseURL?: string;
   /** Milliseconds per attempt before giving up. Default 60000. */
   timeout?: number;
-  /** Retries on 429, 5xx, timeouts and network errors, with backoff and Retry-After. Default 2. */
+  /** Retries on 429, 500, 502, 503, 504, timeouts and network errors, with backoff and Retry-After. Default 2. */
   maxRetries?: number;
   /** Longest Retry-After (seconds) the client will wait on its own. Longer waits throw RateLimitError. Default 30. */
   maxRetryAfter?: number;
@@ -28,7 +29,7 @@ export interface HandleHaulOptions {
   fetch?: typeof fetch;
   /** Extra headers on every request. */
   defaultHeaders?: Record<string, string>;
-  /** Called with safety warnings (meta.warning, live key in a browser). Default console.warn. */
+  /** Called once per message with `meta.warning` and when a live key runs in a browser. Default console.warn. */
   onWarning?: (message: string) => void;
 }
 
@@ -61,7 +62,7 @@ export interface ListMethod<T, O> {
   (key: string, ...options: Opt<O>): Promise<Page<T>>;
   /** Every item across pages. Fetches lazily: stopping early stops billing. */
   iterate(key: string, ...options: Opt<O & IterateOptions>): AsyncIterableIterator<T>;
-  /** Every page, following `next_cursor` until it is null. */
+  /** Every page, following `next_cursor` until it is null. `meta.truncated` on a page says the list ended early. */
   pages(key: string, ...options: Opt<O & IterateOptions>): AsyncIterableIterator<Page<T>>;
 }
 
@@ -97,6 +98,14 @@ export function readEnv(name: string): string | undefined {
 
 /** Encodes one path segment (handles, ids, URLs). */
 export const enc = (v: string | number) => encodeURIComponent(String(v).trim());
+
+/** `enc` for a path segment that comes from the options: names the option when it is missing. */
+export function encOption(name: string, v: string | number | undefined | null): string {
+  if (v === undefined || v === null || String(v).trim() === '') {
+    throw new InvalidRequestError(`Missing option: ${name}.`, { status: 400, code: 'invalid_request', param: name });
+  }
+  return enc(v);
+}
 
 function abortError(signal: AbortSignal): unknown {
   return signal.reason ?? new DOMException('The operation was aborted.', 'AbortError');
@@ -230,7 +239,8 @@ export class HandleHaulCore {
       }
 
       const err = errorFromResponse(res.status, body, res.headers);
-      const retryable = RETRYABLE_STATUS.has(res.status) && !NO_RETRY_CODES.has(String(err.code));
+      // 4xx other than 429 is never retried, whatever the body says.
+      const retryable = RETRYABLE_STATUS.has(res.status) && !NO_RETRY_CODES.has(String(err.code)) && err.retryable !== false;
       const tooLong = err.retryAfter !== undefined && err.retryAfter > this.maxRetryAfter;
       if (canRetry && retryable && !tooLong) {
         const wait = err.retryAfter !== undefined ? err.retryAfter * 1000 + Math.random() * 250 : this.backoff(attempt);
@@ -272,10 +282,10 @@ export class HandleHaulCore {
 
   /** @internal Builds a list method whose first argument is a key (path segment or required query value). */
   _list<T, O extends RequestOptions & { cursor?: string }>(
-    path: (key: string) => string,
+    path: (key: string, o: O) => string,
     query: (key: string, o: O) => Query,
   ): ListMethod<T, O> {
-    const fetchPage = (key: string, o: O = {} as O): Promise<Page<T>> => this.get<Page<T>>(path(key), query(key, o), o);
+    const fetchPage = async (key: string, o: O = {} as O): Promise<Page<T>> => this.get<Page<T>>(path(key, o), query(key, o), o);
     const pages = (key: string, o: O & IterateOptions = {} as O & IterateOptions) =>
       this.walk((cursor) => fetchPage(key, { ...o, cursor }), o);
     const iterate = (key: string, o: O & IterateOptions = {} as O & IterateOptions) => this.items(pages(key, o), o.limit);
@@ -305,7 +315,8 @@ export class HandleHaulCore {
       rows += page.data?.length ?? 0;
       yield page;
       const next = page.pagination?.next_cursor;
-      if (!next || page.pagination?.has_more === false) return;
+      // A cursor that points at the page we just read would loop (and bill) forever.
+      if (!next || page.pagination?.has_more === false || next === cursor) return;
       cursor = next;
     }
   }
